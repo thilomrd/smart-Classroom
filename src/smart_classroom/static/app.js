@@ -15,6 +15,7 @@ const css = (name) => { // löst light-dark() zur echten Farbe auf
   const color = getComputedStyle(probe).color; probe.remove(); return color;
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clock = (ts) => new Date(ts * 1000).toLocaleString("de-DE", { ...(Date.now() / 1000 - ts > 43200 ? { day: "2-digit", month: "2-digit" } : {}), hour: "2-digit", minute: "2-digit" }) + " Uhr";
 const clamp = (v) => Math.max(0, Math.min(1, v));
 
 async function getJSON(url, options) {
@@ -75,13 +76,14 @@ function renderHero() {
 
   $("hero").dataset.level = rec?.level ?? "unknown";
   $("rec-title").textContent = rec?.headline ?? "Warte auf Messwerte";
-  $("rec-reasons").textContent = rec ? rec.reasons.join(", ") || "Temperatur und Luftfeuchte liegen im grünen Bereich." : "Sobald ein Sensor Werte liefert, erscheint hier die Empfehlung.";
+  const failed = rec?.level === "unknown", since = latest.updated ? clock(latest.updated) : null;
+  $("rec-reasons").textContent = failed ? `${since ? `Seit ${since} liefert kein Sensor Messwerte.` : "Bisher hat kein Sensor Messwerte geliefert."} Die LED-Ampel ist deshalb aus.` : rec ? rec.reasons.join(", ") || "Temperatur und Luftfeuchte liegen im grünen Bereich." : "Sobald ein Sensor Werte liefert, erscheint hier die Empfehlung.";
   // Außenluft: Warnungen und Dauer vom Server, ohne Wetterdaten gilt die feste Dauer je Jahreszeit
   const outdoor = latest.outdoor_advice, warnings = outdoor?.warnings ?? [];
   $("rec-outdoor").hidden = !warnings.length;
   $("rec-outdoor").innerHTML = warnings.map((t) => `<li>${esc(t)}</li>`).join("");
   const minutes = season === "winter" ? 5 : 10;
-  $("rec-step").textContent = outdoor?.step ?? { ok: "Die Fenster können zu bleiben.", soon: `In der nächsten Pause ${minutes} Minuten lüften.`, open: `Fenster ganz öffnen, etwa ${minutes} Minuten lang.`, close: "Fenster schließen und die Heizung prüfen." }[rec?.action] ?? "";
+  $("rec-step").textContent = outdoor?.step ?? { ok: "Die Fenster können zu bleiben.", soon: `In der nächsten Pause ${minutes} Minuten lüften.`, open: `Fenster ganz öffnen, etwa ${minutes} Minuten lang.`, close: "Fenster schließen und die Heizung prüfen.", unknown: "Verkabelung prüfen und den Hardware-Check starten." }[rec?.action] ?? "";
 }
 
 /* ---------- Wetter und Tagesplan ---------- */
@@ -160,7 +162,7 @@ function renderCards() {
     const mean = rs.reduce((s, r) => s + r.value, 0) / rs.length;
     out.push(`<article class="card"><div class="top">${gauge(m, mean)}<div><h3>${d.name}</h3><p class="val num">${de(mean)} <small>${d.unit}</small></p></div></div>
       <div class="bars">${rs.map((r) => `<span>${esc(r.sensor.toUpperCase())}</span><span class="bar ${r.sensor === "bme280" ? "pink" : ""}"><i style="width:${100 * clamp((r.value - d.min) / (d.max - d.min))}%"></i></span><span class="pv num">${de(r.value)}</span>`).join("")}</div>
-      <p class="next">${verdict(m, mean)}</p></article>`);
+      <p class="next">${latest.recommendation?.level === "unknown" ? `Veraltet, letzter Wert von ${clock(Math.max(...rs.map((r) => r.ts)))}.` : verdict(m, mean)}</p></article>`);
   }
   const w = latest.weather;
   out.push(w ? `<article class="card"><div class="top">${weatherIcon(w)}<div><h3>Draußen</h3><p class="val num">${de(w.temperature)} <small>°C</small></p></div></div>

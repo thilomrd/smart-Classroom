@@ -104,12 +104,19 @@ def test_failed_fetch_is_not_repeated_immediately(monkeypatch):
 )
 def test_outdoor_advice(indoor, outdoor, minutes, helps, warnings):
     th = Thresholds()
-    advice = outdoor_advice(recommend_ventilation(*indoor, th), *outdoor, th)
+    advice = outdoor_advice(recommend_ventilation(*indoor, th), *outdoor)
     assert (advice["minutes"], advice["helps"], len(advice["warnings"])) == (minutes, helps, warnings)
 
 
 def test_outdoor_advice_only_when_airing_is_recommended():
     th = Thresholds()
-    assert outdoor_advice(recommend_ventilation(21, 45, th), 35, 50, th) is None  # grün
-    assert outdoor_advice(recommend_ventilation(16, 45, th), 5, 50, th) is None  # zu kalt
-    assert outdoor_advice(recommend_ventilation(22, 70, th), None, None, th) is None
+    assert outdoor_advice(recommend_ventilation(21, 45, th), 35, 50) is None  # grün
+    assert outdoor_advice(recommend_ventilation(16, 45, th), 5, 50) is None  # zu kalt
+    assert outdoor_advice(recommend_ventilation(22, 70, th), None, None) is None
+
+
+def test_outdoor_advice_during_hysteresis():
+    th = Thresholds()
+    held = recommend_ventilation(22, 54, th, recommend_ventilation(22, 56, th))  # gelb gehalten, unter der Grenze
+    assert held.level == "yellow"
+    assert outdoor_advice(held, 10, 50)["helps"] is True

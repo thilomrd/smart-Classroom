@@ -51,7 +51,7 @@ def airing_minutes(outdoor_t: float) -> int:
 
 
 def outdoor_advice(
-    rec: Recommendation, outdoor_t: float | None, outdoor_h: float | None, th: Thresholds
+    rec: Recommendation, outdoor_t: float | None, outdoor_h: float | None
 ) -> dict | None:
     """Ergänzt die Lüftungsempfehlung um Dauer und Warnungen nach dem Wetter draußen.
 
@@ -78,8 +78,8 @@ def outdoor_advice(
             )
 
     # Hilft Lüften gegen mindestens einen der Gründe, aus denen die Ampel anschlägt?
-    too_warm = indoor_t is not None and indoor_t >= th.temp_yellow
-    too_damp = indoor_h is not None and indoor_h >= th.humidity_yellow
+    too_warm = rec.temp_band in ("yellow", "red")
+    too_damp = rec.humidity_band in ("yellow", "red")
     helps = (too_warm and not warmer) or (too_damp and not wetter)
     minutes = airing_minutes(outdoor_t)
     if not helps:

@@ -8,7 +8,7 @@ import threading
 import time
 from dataclasses import asdict
 
-from .analysis import Recommendation, recommend_ventilation
+from .analysis import Recommendation, Thresholds, recommend_ventilation
 from .models import Reading
 from .mqtt_publisher import MqttPublisher
 from .sensors import Sensor, SensorError
@@ -17,6 +17,7 @@ from .traffic_light import TrafficLight
 
 log = logging.getLogger(__name__)
 DAY_S = 86400
+MAX_FAILED_CYCLES = 3  # so viele Messrunden ohne jeden Wert, dann gilt „Sensorausfall“
 
 
 class SharedState:
@@ -34,6 +35,11 @@ class SharedState:
                 self._latest[(reading.sensor, reading.metric)] = reading
             self._recommendation = recommendation
             self._updated = int(time.time())
+
+    def mark_failed(self, recommendation: Recommendation) -> None:
+        """Sensorausfall: neue Empfehlung, der Zeitpunkt der letzten Messung bleibt stehen."""
+        with self._lock:
+            self._recommendation = recommendation
 
     def snapshot(self) -> dict:
         with self._lock:
@@ -65,6 +71,8 @@ class Collector:
         self._traffic = traffic_light
         self._interval = sample_interval_s
         self._retention_days = retention_days
+        self._failed_cycles = 0
+        self._previous: tuple[Thresholds, Recommendation] | None = None  # für die Hysterese
 
     def run_once(self) -> list[Reading]:
         readings: list[Reading] = []
@@ -78,6 +86,7 @@ class Collector:
 
         if not readings:
             log.warning("Keine Messwerte in diesem Zyklus")
+            self._cycle_failed()
             return []
 
         self._storage.insert(readings)
@@ -88,16 +97,34 @@ class Collector:
         self._state.update(readings, recommendation)
         if self._traffic:
             self._traffic.show(recommendation.level)
+        self._failed_cycles = 0
         return readings
+
+    def _cycle_failed(self) -> None:
+        """Nach mehreren Runden ohne Werte Ampel ausschalten, statt eine alte Farbe zu zeigen."""
+        self._failed_cycles += 1
+        if self._failed_cycles != MAX_FAILED_CYCLES:
+            return
+        log.error("Sensorausfall: %d Messrunden ohne Werte, Ampel wird ausgeschaltet", self._failed_cycles)
+        self._previous = None
+        self._state.mark_failed(Recommendation("unknown", "Sensorausfall", [], None, None))
+        if self._traffic:
+            self._traffic.show("unknown")
 
     def _evaluate(self, readings: list[Reading]) -> Recommendation:
         temps = [r.value for r in readings if r.metric == "temperatur"]
         hums = [r.value for r in readings if r.metric == "luftfeuchte"]
-        return recommend_ventilation(
+        th = self._storage.thresholds()
+        # Nach geänderten Grenzwerten gilt sofort die neue Einstellung, ohne Abstand zur alten Farbe
+        previous = self._previous[1] if self._previous and self._previous[0] == th else None
+        recommendation = recommend_ventilation(
             statistics.fmean(temps) if temps else None,
             statistics.fmean(hums) if hums else None,
-            self._storage.thresholds(),
+            th,
+            previous,
         )
+        self._previous = (th, recommendation)
+        return recommendation
 
     def run_forever(self, stop: threading.Event) -> None:
         last_purge: float | None = None
@@ -107,6 +134,7 @@ class Collector:
                 self.run_once()
             except Exception:
                 log.exception("Messzyklus fehlgeschlagen")
+                self._cycle_failed()
 
             if last_purge is None or time.monotonic() - last_purge > DAY_S:
                 cutoff = int(time.time()) - self._retention_days * DAY_S

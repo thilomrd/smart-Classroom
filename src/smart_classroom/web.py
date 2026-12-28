@@ -61,9 +61,7 @@ def create_app(
         outside = snapshot["weather"] = weather.current()
         rec = snapshot["recommendation"]
         snapshot["outdoor_advice"] = (
-            outdoor_advice(
-                Recommendation(**rec), outside.get("temperature"), outside.get("humidity"), storage.thresholds()
-            )
+            outdoor_advice(Recommendation(**rec), outside.get("temperature"), outside.get("humidity"))
             if rec and outside
             else None  # ohne Internet gelten nur die Raumwerte
         )

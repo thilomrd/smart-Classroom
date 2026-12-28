@@ -9,6 +9,11 @@ from typing import Literal, Sequence
 Level = Literal["green", "yellow", "red", "unknown"]
 # Was zu tun ist; das Dashboard wählt danach die Animation aus
 Action = Literal["ok", "soon", "open", "close", "unknown"]
+Band = Literal["ok", "yellow", "red", "cold"]  # Einordnung einer einzelnen Messgröße
+
+# Abstand beim Zurückschalten (Hysterese), damit die Ampel an einer Grenze nicht flackert
+HUMIDITY_GAP = 2.0  # Prozentpunkte
+TEMP_GAP = 0.5  # °C
 
 
 @dataclass(frozen=True)
@@ -46,6 +51,8 @@ class Recommendation:
     temperature: float | None
     humidity: float | None
     action: Action = "unknown"
+    temp_band: Band | None = None
+    humidity_band: Band | None = None
 
 
 def sea_level_pressure(pressure: float, altitude_m: float) -> float:
@@ -99,33 +106,67 @@ def downsample(points: Sequence[tuple[int, str, float]], bucket_s: int) -> list[
     ]
 
 
+def _band(value: float, yellow: float, red: float, gap: float, before: Band | None) -> Band:
+    """Ordnet einen Wert ein. Zurückgeschaltet wird erst, wenn er `gap` unter der Grenze liegt."""
+    if value >= red - (gap if before == "red" else 0):
+        return "red"
+    if value >= yellow - (gap if before in ("yellow", "red") else 0):
+        return "yellow"
+    return "ok"
+
+
+def _reason(name: str, unit: str, value: float, band: Band, limit: float, gap: float) -> str:
+    color = "Rot" if band == "red" else "Gelb"
+    if value >= limit:
+        return f"{name} {value:.1f} {unit} ≥ {limit:g} {unit} ({color}-Grenze)"
+    return f"{name} {value:.1f} {unit}, noch nicht unter {limit - gap:g} {unit} ({color}-Grenze {limit:g} {unit})"
+
+
 def recommend_ventilation(
-    temperature: float | None, humidity: float | None, th: Thresholds
+    temperature: float | None, humidity: float | None, th: Thresholds, previous: Recommendation | None = None
 ) -> Recommendation:
-    """Ampel-Logik: rot = jetzt lüften, gelb = bald lüften, grün = in Ordnung."""
+    """Ampel-Logik: rot = jetzt lüften, gelb = bald lüften, grün = in Ordnung.
+
+    Mit der vorherigen Empfehlung schaltet die Ampel verzögert zurück (Hysterese) und
+    flackert nicht, wenn ein Messwert um eine Grenze schwankt.
+    """
     if temperature is None and humidity is None:
         return Recommendation("unknown", "Keine aktuellen Messwerte", [], None, None)
 
-    red: list[str] = []
-    yellow: list[str] = []
+    reasons: dict[str, list[str]] = {"red": [], "yellow": []}
+    temp_band: Band | None = None
+    humidity_band: Band | None = None
     if humidity is not None:
-        if humidity >= th.humidity_red:
-            red.append(f"Luftfeuchte {humidity:.1f} % ≥ {th.humidity_red:g} % (Rot-Grenze)")
-        elif humidity >= th.humidity_yellow:
-            yellow.append(f"Luftfeuchte {humidity:.1f} % ≥ {th.humidity_yellow:g} % (Gelb-Grenze)")
+        humidity_band = _band(
+            humidity, th.humidity_yellow, th.humidity_red, HUMIDITY_GAP, previous.humidity_band if previous else None
+        )
+        if humidity_band != "ok":
+            limit = th.humidity_red if humidity_band == "red" else th.humidity_yellow
+            reasons[humidity_band].append(_reason("Luftfeuchte", "%", humidity, humidity_band, limit, HUMIDITY_GAP))
     if temperature is not None:
-        if temperature >= th.temp_red:
-            red.append(f"Temperatur {temperature:.1f} °C ≥ {th.temp_red:g} °C (Rot-Grenze)")
-        elif temperature >= th.temp_yellow:
-            yellow.append(f"Temperatur {temperature:.1f} °C ≥ {th.temp_yellow:g} °C (Gelb-Grenze)")
+        before = previous.temp_band if previous else None
+        temp_band = _band(temperature, th.temp_yellow, th.temp_red, TEMP_GAP, before)
+        if temp_band != "ok":
+            limit = th.temp_red if temp_band == "red" else th.temp_yellow
+            reasons[temp_band].append(_reason("Temperatur", "°C", temperature, temp_band, limit, TEMP_GAP))
         elif temperature <= th.temp_min:
-            yellow.append(f"Temperatur {temperature:.1f} °C ≤ {th.temp_min:g} °C (zu kalt)")
+            temp_band = "cold"
+            reasons["yellow"].append(f"Temperatur {temperature:.1f} °C ≤ {th.temp_min:g} °C (zu kalt)")
+        elif before == "cold" and temperature <= th.temp_min + TEMP_GAP:
+            temp_band = "cold"
+            reasons["yellow"].append(
+                f"Temperatur {temperature:.1f} °C, noch nicht über {th.temp_min + TEMP_GAP:g} °C (zu kalt bis {th.temp_min:g} °C)"
+            )
 
-    too_cold = temperature is not None and temperature <= th.temp_min
-    if red:
-        return Recommendation("red", "Jetzt lüften", red + yellow, temperature, humidity, "open")
-    if too_cold and len(yellow) == 1:  # nur zu kalt, Luftfeuchte in Ordnung: nicht lüften
-        return Recommendation("yellow", "Zu kalt – Fenster schließen", yellow, temperature, humidity, "close")
-    if yellow:
-        return Recommendation("yellow", "Bald lüften", yellow, temperature, humidity, "soon")
-    return Recommendation("green", "Raumluft in Ordnung", [], temperature, humidity, "ok")
+    def result(level: Level, headline: str, action: Action) -> Recommendation:
+        return Recommendation(
+            level, headline, reasons["red"] + reasons["yellow"], temperature, humidity, action, temp_band, humidity_band
+        )
+
+    if reasons["red"]:
+        return result("red", "Jetzt lüften", "open")
+    if temp_band == "cold" and humidity_band in (None, "ok"):  # nur zu kalt: nicht lüften
+        return result("yellow", "Zu kalt – Fenster schließen", "close")
+    if reasons["yellow"]:
+        return result("yellow", "Bald lüften", "soon")
+    return result("green", "Raumluft in Ordnung", "ok")

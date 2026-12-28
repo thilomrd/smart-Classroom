@@ -281,6 +281,14 @@ Die Ampel bewertet den Mittelwert der aktuellen Messungen (Temperatur und Luftfe
 | 🟡 Gelb | Zu kalt – Fenster schließen | Temperatur ≤ 18 °C bei unauffälliger Luftfeuchte |
 | 🔴 Rot | Jetzt lüften | Luftfeuchte ≥ 65 % oder Temperatur ≥ 28 °C |
 
+**Kein Flackern an der Grenze (Hysterese):** Eine Farbe geht genau an der eingestellten Grenze an, aber erst mit etwas
+Abstand wieder aus: 2 Prozentpunkte bei der Luftfeuchte, 0,5 °C bei der Temperatur. Rot kommt also ab 65 % und endet erst unter 63 %.
+Nach geänderten Grenzwerten gilt sofort die neue Einstellung.
+
+**Sensorausfall:** Liefert drei Messrunden lang kein Sensor Werte (bei 60 s Messabstand etwa zwei bis drei Minuten), geht die LED-Ampel aus und das
+Dashboard zeigt „Sensorausfall“. Sobald wieder ein Sensor misst, läuft alles von selbst weiter.
+Fällt nur ein Sensor aus, zählt der andere.
+
 **Außenluft:** Bei Gelb oder Rot vergleicht das Dashboard den Raum zusätzlich mit dem aktuellen Wetter:
 
 - Es warnt, wenn es draußen nicht kühler ist oder die Außenluft nicht weniger Wasser enthält (absolute Feuchte in g/m³).
@@ -389,7 +397,7 @@ smart-classroom/
 | DHT22 „ohne Antwort nach 3 Versuchen“ | Einzelne Lesefehler fängt das Programm selbst ab. Häufig: zu lange Kabel, fehlender Pull-up, zu schwache Stromversorgung |
 | „BME280 konnte nicht initialisiert werden“ | I2C aktiv (`sudo raspi-config nonint do_i2c 0`)? `sudo i2cdetect -y 1` zeigt `76` oder `77`? Adresse in `.env` anpassen |
 | Keine MQTT-Nachrichten | `MQTT_HOST` gesetzt? Log prüfen: `journalctl -u smart-classroom -n 50` |
-| Ampel leuchtet nicht | LED-Polung (langes Bein = Plus, zum GPIO-Pin), Vorwiderstand, Pins in `.env` |
+| Ampel leuchtet nicht | Zeigt das Dashboard „Sensorausfall“, zuerst die Sensoren prüfen. Sonst: LED-Polung (langes Bein = Plus, zum GPIO-Pin), Vorwiderstand, Pins in `.env` |
 | Wetter „nicht verfügbar“ | Internetverbindung des Pi prüfen; das Dashboard läuft trotzdem weiter |
 | Dienst startet nicht | `journalctl -u smart-classroom -n 100` zeigt den Grund; nach `.env`-Änderung `restart` |
 | Nach Update Fehler | `uv sync --extra hardware` erneut ausführen, dann `restart` |

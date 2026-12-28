@@ -95,3 +95,33 @@ def test_sea_level_pressure():
 
     assert sea_level_pressure(1000.0, 0) == 1000.0
     assert sea_level_pressure(977.7, 315) == pytest.approx(1015.0, abs=0.1)
+
+
+def levels(values, th=Thresholds()):
+    """Ampelfarben für eine Folge von (Temperatur, Luftfeuchte)."""
+    rec, out = None, []
+    for temperature, humidity in values:
+        rec = recommend_ventilation(temperature, humidity, th, rec)
+        out.append(rec.level)
+    return out
+
+
+def test_no_flicker_around_humidity_limits():
+    assert levels([(21, h) for h in (65.1, 64.9, 65.2, 63.0, 62.8)]) == ["red", "red", "red", "red", "yellow"]
+    assert levels([(21, h) for h in (54.9, 55.0, 53.5, 52.9)]) == ["green", "yellow", "yellow", "green"]
+
+
+def test_no_flicker_around_temperature_limits():
+    assert levels([(t, 40) for t in (28.0, 27.6, 27.4, 24.6, 24.4)]) == ["red", "red", "yellow", "yellow", "green"]
+    assert levels([(t, 40) for t in (18.0, 18.4, 18.6)]) == ["yellow", "yellow", "green"]
+
+
+def test_hysteresis_is_separate_per_metric():
+    # Rot wegen Luftfeuchte darf die Temperatur (27,8 °C, unter der Rot-Grenze) nicht auf Rot halten
+    assert levels([(27.8, 70), (27.8, 50)]) == ["red", "yellow"]
+
+
+def test_held_level_explains_itself():
+    th = Thresholds()
+    rec = recommend_ventilation(21, 64.0, th, recommend_ventilation(21, 66.0, th))
+    assert rec.reasons == ["Luftfeuchte 64.0 %, noch nicht unter 63 % (Rot-Grenze 65 %)"]
