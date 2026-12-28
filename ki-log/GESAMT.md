@@ -3,7 +3,7 @@
 Automatisch erzeugt, nicht von Hand bearbeiten.
 
 **Beteiligt:** thilomrd
-**Einträge:** 37
+**Einträge:** 40
 
 ## 2026-12-28 12:53 | thilomrd | Pinbelegung DHT22
 
@@ -483,5 +483,44 @@ Automatisch erzeugt, nicht von Hand bearbeiten.
 **Antwort (Zusammenfassung):** Hardware-Check auf dem echten Pi endet mit „ALLES OK“. BME280: 21,4 °C, 50,1 % und 979,8 hPa. Der Dienst `smart-classroom` ist eingerichtet, startet automatisch und läuft.
 
 **Ergebnis:** Nachweis am Pi für Sensoren, LED-Ampel und Dienst. Neustart-Test und Blick ins Dashboard stehen noch aus.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 17:11 | thilomrd | Dashboard am Handy speichern
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> wie kann ich mir diese website am handy speichern wenn bei safari folgendes kommt
+
+**Antwort (Zusammenfassung):** Safari versucht `https`, das Dashboard läuft im WLAN aber über `http`. Adresse vollständig mit `http://` und Port 8000 eingeben, dann über „Teilen“ zum Home-Bildschirm hinzufügen.
+
+**Ergebnis:** Anleitung, keine Änderung am Code.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 17:11 | thilomrd | Fehlermeldung in Safari
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> [Screenshot vom iPhone: Safari meldet, dass keine sichere Verbindung möglich ist, ohne Text]
+
+**Antwort (Zusammenfassung):** Gehört zum vorherigen Eintrag, dort beantwortet.
+
+**Ergebnis:** Keine Änderung am Code.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 17:13 | thilomrd | Neustart-Test erfolgreich
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> der pi hat jetzt gebootet und die ampel steht auf grün ohne das ich was gemacht habe
+
+**Antwort (Zusammenfassung):** Bestätigt, dass der Autostart funktioniert: Der Dienst startet nach dem Booten von selbst, misst und schaltet die Ampel.
+
+**Ergebnis:** Nachweis am Pi für den Neustart erbracht, keine Änderung am Code.
 
 **Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
