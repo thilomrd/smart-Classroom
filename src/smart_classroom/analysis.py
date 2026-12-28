@@ -113,8 +113,11 @@ def recommend_ventilation(
         elif temperature <= th.temp_min:
             yellow.append(f"Temperatur {temperature:.1f} °C ≤ {th.temp_min:g} °C (zu kalt)")
 
+    too_cold = temperature is not None and temperature <= th.temp_min
     if red:
         return Recommendation("red", "Jetzt lüften", red + yellow, temperature, humidity)
+    if too_cold and len(yellow) == 1:  # nur zu kalt, Luftfeuchte in Ordnung: nicht lüften
+        return Recommendation("yellow", "Zu kalt – Fenster schließen", yellow, temperature, humidity)
     if yellow:
         return Recommendation("yellow", "Bald lüften", yellow, temperature, humidity)
     return Recommendation("green", "Raumluft in Ordnung", [], temperature, humidity)

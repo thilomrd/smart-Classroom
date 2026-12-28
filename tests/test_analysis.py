@@ -74,3 +74,9 @@ def test_thresholds_validation():
         Thresholds(humidity_yellow=70, humidity_red=60).validate()
     with pytest.raises(ValueError):
         Thresholds(temp_min=30, temp_yellow=25, temp_red=28).validate()
+
+
+def test_too_cold_does_not_recommend_ventilation():
+    th = Thresholds()
+    assert "lüften" not in recommend_ventilation(16.0, 40.0, th).headline.lower()
+    assert recommend_ventilation(16.0, 60.0, th).headline == "Bald lüften"  # zu feucht geht vor

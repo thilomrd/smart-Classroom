@@ -82,7 +82,7 @@ Schritt 7: System aktualisieren und Pakete installieren
 ```bash
 sudo apt update
 sudo apt full-upgrade -y
-sudo apt install -y git libgpiod2 sqlite3 mosquitto-clients
+sudo apt install -y git swig build-essential liblgpio-dev sqlite3 mosquitto-clients
 ```
 Das dauert einige Minuten. Am Ende kann der Pi einen Neustart verlangen. Dann:
 ```bash

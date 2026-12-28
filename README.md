@@ -91,7 +91,7 @@ ssh <benutzername>@<hostname>.local
 
 ```bash
 sudo apt update && sudo apt full-upgrade -y
-sudo apt install -y git libgpiod2
+sudo apt install -y git swig build-essential liblgpio-dev
 ```
 
 ### 4. I2C aktivieren (für den BME280)
@@ -276,7 +276,8 @@ Die Ampel bewertet den Mittelwert der aktuellen Messungen (Temperatur und Luftfe
 | Ampel | Bedeutung | Auslöser (Standardwerte) |
 |---|---|---|
 | 🟢 Grün | Raumluft in Ordnung | keine Grenze überschritten |
-| 🟡 Gelb | Bald lüften | Luftfeuchte ≥ 55 %, Temperatur ≥ 25 °C oder ≤ 18 °C |
+| 🟡 Gelb | Bald lüften | Luftfeuchte ≥ 55 % oder Temperatur ≥ 25 °C |
+| 🟡 Gelb | Zu kalt – Fenster schließen | Temperatur ≤ 18 °C bei unauffälliger Luftfeuchte |
 | 🔴 Rot | Jetzt lüften | Luftfeuchte ≥ 65 % oder Temperatur ≥ 28 °C |
 
 Die Grenzwerte lassen sich im Dashboard ändern. Das Programm prüft, dass gelb unter rot liegt.
@@ -344,7 +345,7 @@ smart-classroom/
 | Problem | Prüfen / Lösen |
 |---|---|
 | Dashboard nicht erreichbar | `systemctl status smart-classroom`; IP mit `hostname -I` ermitteln; Port 8000 |
-| „DHT22 konnte nicht initialisiert werden“ | Verkabelung (DATA an GPIO 4, Pin 7); Pull-up-Widerstand; `libgpiod2` installiert? |
+| „DHT22 konnte nicht initialisiert werden“ | Verkabelung (DATA an GPIO 4, Pin 7); Pull-up-Widerstand; `uv sync --extra hardware` ausgeführt? |
 | DHT22 liefert immer wieder „Lesefehler“ | Normal bei gelegentlichen Ausfällen. Häufig: zu lange Kabel, fehlender Pull-up, zu schwache Stromversorgung |
 | „BME280 konnte nicht initialisiert werden“ | I2C aktiv (`sudo raspi-config nonint do_i2c 0`)? `sudo i2cdetect -y 1` zeigt `76` oder `77`? Adresse in `.env` anpassen |
 | Keine MQTT-Nachrichten | `MQTT_HOST` gesetzt? Log prüfen: `journalctl -u smart-classroom -n 50` |
