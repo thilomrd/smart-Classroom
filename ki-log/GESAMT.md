@@ -3,7 +3,7 @@
 Automatisch erzeugt, nicht von Hand bearbeiten.
 
 **Beteiligt:** thilomrd
-**Einträge:** 27
+**Einträge:** 29
 
 ## 2026-12-28 12:53 | thilomrd | Pinbelegung DHT22
 
@@ -353,5 +353,31 @@ Automatisch erzeugt, nicht von Hand bearbeiten.
 **Antwort (Zusammenfassung):** Vorgeschlagen: Ampel bei Sensorausfall abschalten statt die alte Farbe zu zeigen, Flackern an der Grenze verhindern, Einstellungen schützen, beide Sensoren vergleichen, echte Repo-Adresse in die README. Dazu Test auf dem Pi, MQTT klären und Präsentation üben.
 
 **Ergebnis:** Keine Änderung am Code. Umsetzung angeboten, noch nicht beauftragt.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:26 | thilomrd | Rückfrage zum Flackern der Ampel
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> was genau meinst du mit 2
+
+**Antwort (Zusammenfassung):** Schwankt ein Messwert um eine Grenze, wechselt die Ampel ständig die Farbe. Lösung ist die Hysterese: Rot geht ab 65 % an, aber erst unter 63 % wieder aus, wie beim Heizungsthermostat.
+
+**Ergebnis:** Erklärung, Umsetzung im nächsten Eintrag.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:27 | thilomrd | Sensorausfall und Hysterese einbauen
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> ja dann baue 1 und 2 mit ein
+
+**Antwort (Zusammenfassung):** Nach drei Messrunden ohne Werte geht die LED-Ampel aus und das Dashboard meldet „Sensorausfall“. Zurückgeschaltet wird erst mit Abstand zur Grenze (2 Prozentpunkte Luftfeuchte, 0,5 °C), für jede Messgröße getrennt. Geänderte Grenzwerte gelten ohne diesen Abstand.
+
+**Ergebnis:** Commit `ded451a` mit Tests, auf dem Pi noch nicht geprüft.
 
 **Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
