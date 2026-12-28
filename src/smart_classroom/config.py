@@ -11,6 +11,12 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+# Standort: Rudolf-Diesel-Fachschule Nürnberg, Äußere Bayreuther Straße 8, 90491 Nürnberg
+SCHOOL = (49.4655, 11.0973)
+SCHOOL_NAME = "Rudolf-Diesel-Fachschule Nürnberg"
+OLD_DEFAULT = (52.52, 13.41)  # früherer Platzhalter (Berlin) in alten .env-Dateien
+
+
 def _env(name: str, default: str | None) -> str | None:
     value = os.getenv(name)
     return default if value in (None, "") else value
@@ -21,6 +27,11 @@ def _env_bool(name: str, default: bool) -> bool:
     if value in (None, ""):
         return default
     return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _location() -> tuple[float, float]:
+    place = (float(_env("LATITUDE", None) or SCHOOL[0]), float(_env("LONGITUDE", None) or SCHOOL[1]))
+    return SCHOOL if place == OLD_DEFAULT else place
 
 
 @dataclass(frozen=True)
@@ -39,6 +50,7 @@ class Settings:
     led_pins: dict[str, int]
     latitude: float
     longitude: float
+    place_name: str
     weather_refresh_s: int
     db_path: Path
     retention_days: int
@@ -47,6 +59,7 @@ class Settings:
 
 
 def load_settings() -> Settings:
+    latitude, longitude = _location()
     return Settings(
         simulate=_env_bool("SIMULATE", False),
         group_id=(_env("GROUP_ID", "01") or "01").zfill(2),
@@ -64,8 +77,9 @@ def load_settings() -> Settings:
             "yellow": int(_env("LED_YELLOW_PIN", "27") or 27),
             "red": int(_env("LED_RED_PIN", "17") or 17),
         },
-        latitude=float(_env("LATITUDE", "52.52") or 52.52),
-        longitude=float(_env("LONGITUDE", "13.41") or 13.41),
+        latitude=latitude,
+        longitude=longitude,
+        place_name=SCHOOL_NAME if (latitude, longitude) == SCHOOL else "",
         weather_refresh_s=int(_env("WEATHER_REFRESH_S", "600") or 600),
         db_path=Path(_env("DB_PATH", "data/smart_classroom.db") or "data/smart_classroom.db"),
         retention_days=max(30, int(_env("RETENTION_DAYS", "365") or 365)),  # nie unter 30 Tage

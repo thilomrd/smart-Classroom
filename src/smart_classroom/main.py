@@ -46,7 +46,7 @@ def main() -> None:
     traffic_pins = settings.led_pins if settings.traffic_light_enabled and not settings.simulate else None
     traffic = TrafficLight(traffic_pins)
 
-    weather = WeatherClient(settings.latitude, settings.longitude, settings.weather_refresh_s)
+    weather = WeatherClient(settings.latitude, settings.longitude, settings.weather_refresh_s, settings.place_name)
     saved_place = storage.get_setting("location")  # im Dashboard gewählter Ort hat Vorrang vor der .env
     if saved_place:
         place = json.loads(saved_place)

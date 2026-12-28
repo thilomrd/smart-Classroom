@@ -8,7 +8,6 @@ const SEASON = { winter: "Winter", spring: "Frühling", summer: "Sommer", autumn
 const SKY = { clear: "klar", partly: "leicht bewölkt", cloudy: "bewölkt", fog: "Nebel", rain: "Regen", snow: "Schneefall" };
 let limits = null, latest = null, forecast = null, chart = null, page = "uebersicht";
 const view = { metric: "temperatur", hours: "24" };
-const demo = { action: "", weather: "", time: "" };
 
 const de = (v, d = 1) => Number(v).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d, signDisplay: "negative" }).replace("-", "−");
 const css = (name) => { // löst light-dark() zur echten Farbe auf
@@ -61,23 +60,15 @@ function skyOf(w) {
   return code >= 45 ? "fog" : code >= 3 ? "cloudy" : code === 2 ? "partly" : "clear";
 }
 const strength = (code) => ([51, 53, 56, 61, 71, 77, 80, 85].includes(code) ? 0.5 : [65, 67, 75, 82, 86, 95, 96, 97, 99].includes(code) ? 1 : 0.75);
-const DEMO_WEATHER = {
-  spring: ["spring", { weather_code: 1 }], summer: ["summer", { weather_code: 0 }], autumn: ["autumn", { weather_code: 1 }], rain: ["autumn", { weather_code: 63 }],
-  winter: ["winter", { weather_code: 2 }], winterrain: ["winter", { weather_code: 63 }], snow: ["winter", { weather_code: 73 }], fog: ["autumn", { weather_code: 45 }],
-};
-const DEMO_REC = { ok: ["green", "Raumluft in Ordnung"], soon: ["yellow", "Bald lüften"], close: ["yellow", "Zu kalt – Fenster schließen"], open: ["red", "Jetzt lüften"] };
 function renderHero() {
-  const [season, w] = DEMO_WEATHER[demo.weather] ?? [seasonNow(), latest?.weather], sky = skyOf(w), power = strength(w?.weather_code);
-  const place = latest?.location ?? { latitude: 52.52, longitude: 13.41 }, when = new Date();
-  if (demo.weather) when.setMonth({ spring: 3, summer: 6, autumn: 9, winter: 0 }[season], 15);
-  if (demo.time !== "") when.setHours(Math.floor(demo.time), (demo.time % 1) * 60, 0, 0);
-  const rec = demo.action ? { level: DEMO_REC[demo.action][0], headline: DEMO_REC[demo.action][1], action: demo.action, reasons: ["Vorschau"] } : latest?.recommendation;
+  const season = seasonNow(), w = latest?.weather, sky = skyOf(w), power = strength(w?.weather_code);
+  const place = latest.location, rec = latest.recommendation;
   // Schnee liegt nur, wenn es schneit oder der Wetterdienst eine Schneedecke meldet
   const white = sky === "snow" || w?.snow_depth >= 0.01;
   Scene.set({
     ground: white ? "snow" : season, cloud: { clear: 0, partly: 0.35, cloudy: 1, fog: 1, rain: 1, snow: 1 }[sky] ?? 0.35,
     rain: sky === "rain" ? power : 0, snow: sky === "snow" ? power : 0, fog: sky === "fog" ? 0.85 : 0,
-    sun: Scene.sunPosition(when, place.latitude, place.longitude), action: rec?.action ?? "ok",
+    sun: Scene.sunPosition(new Date(), place.latitude, place.longitude), action: rec?.action ?? "ok",
   });
   const label = sky ? `${SEASON[season]}, ${SKY[sky]}` : `${SEASON[season]}, keine Wetterdaten`;
   $("scene-label").textContent = label; $("scene").setAttribute("aria-label", `Fenster mit Blick nach draußen: ${label}`);
@@ -97,7 +88,7 @@ const ICON = {
 function renderPlan() {
   const p = forecast?.plan;
   $("today").hidden = !p;
-  $("place").textContent = forecast ? forecast.location.name || `Standort ${de(forecast.location.latitude, 2)} / ${de(forecast.location.longitude, 2)} (Berlin ist voreingestellt). Den Ort eurer Schule legt ihr in den Einstellungen fest.` : "";
+  $("place").textContent = forecast ? forecast.location.name || `Standort ${de(forecast.location.latitude, 4)} / ${de(forecast.location.longitude, 4)}` : "";
   if (!p) { $("plan").innerHTML = '<p class="block">Keine Vorhersage verfügbar. Der Raspberry Pi braucht dafür Internet.</p>'; $("hours24").innerHTML = ""; $("days").innerHTML = ""; return; }
   $("today").innerHTML = `<a class="plan" href="#wetter">${ICON.air}<div><p class="cap">Lüften</p><h3>${esc(p.ventilation.title)}</h3></div></a><a class="plan" href="#wetter">${ICON.heat}<div><p class="cap">Heizen</p><h3>${esc(p.heating.title)}</h3></div></a>`;
   $("plan").innerHTML = `<article class="plan">${ICON.air}<div><p class="cap">Lüften</p><h3>${esc(p.ventilation.title)}</h3><p>${esc(p.ventilation.detail)}</p><p>Dauer: etwa ${p.ventilation.minutes} Minuten mit weit offenem Fenster.</p></div></article>
@@ -124,7 +115,7 @@ async function loadForecast() {
   try { forecast = await getJSON("/api/forecast"); } catch { forecast = null; }
   renderPlan();
 }
-new ResizeObserver(() => drawHours()).observe($("hours24"));
+new ResizeObserver(() => requestAnimationFrame(drawHours)).observe($("hours24"));
 
 /* ---------- Karten ---------- */
 const COLD = "var(--cu)", OK = "var(--ok)", WARN = "var(--warn)", BAD = "var(--bad)";
@@ -258,15 +249,6 @@ $("place-form").addEventListener("submit", async (event) => {
     await Promise.all([refreshLatest(), loadForecast()]);
   } catch (error) { msg.className = "badt"; msg.textContent = `Nicht gespeichert: ${error.message}`; }
 });
-if (window.SHOW_DEMO || new URLSearchParams(location.search).has("demo")) {
-  $("demo").hidden = false;
-  const clock = document.querySelector("[data-demo=time]"), now = new Date(); clock.value = now.getHours() + now.getMinutes() / 60;
-  $("demo").addEventListener("input", (e) => {
-    demo[e.target.dataset.demo] = e.target.value;
-    if (demo.time !== "") $("demo-time").textContent = `${Math.floor(demo.time)}:${String((demo.time % 1) * 60).padStart(2, "0")}`;
-    renderHero();
-  });
-}
 
 /* ---------- Seiten ---------- */
 const PAGES = { uebersicht: "Übersicht", wetter: "Wetter", verlauf: "Verlauf", auswertung: "Auswertung", einstellungen: "Einstellungen" };

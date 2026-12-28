@@ -174,7 +174,7 @@ Zeile	Wert
 `GROUP_ID=`	eure Gruppennummer, zweistellig, z. B. `08`
 `BME280_ADDRESS=`	aus Schritt 14 (`0x76` oder `0x77`)
 `MQTT_HOST=`	leer lassen, bis die Adresse bekannt ist
-`LATITUDE=` und `LONGITUDE=`	Standort der Schule (Google Maps: Rechtsklick auf den Ort)
+`LATITUDE=` und `LONGITUDE=`	bereits auf die Rudolf-Diesel-Fachschule Nürnberg eingestellt
 Speichern mit Strg+O, Enter, dann beenden mit Strg+X.
 Prüfung: `cat .env` zeigt die geänderten Werte (ausnahmsweise dieses `cat` verwenden, ist nur eine Kontrolle).
 Schritt 16: Abhängigkeiten installieren

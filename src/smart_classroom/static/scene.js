@@ -182,10 +182,10 @@ void main(){
     gl.uniform1f(U.air, action === "open" || action === "soon" ? ease((open - .35) / .65) * (action === "soon" ? .5 : 1) : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  new ResizeObserver(() => {
+  new ResizeObserver(() => requestAnimationFrame(() => {
     const w = Math.min(Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 2)), 1100); if (!w) return;
     canvas.width = w; canvas.height = Math.round(w * 9 / 16); if (still.matches) frame(performance.now(), true);
-  }).observe(canvas);
+  })).observe(canvas);
   new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; }).observe(canvas);
   requestAnimationFrame(frame);
   return {

@@ -179,7 +179,7 @@ Alle Einstellungen stehen in der Datei `.env` (Vorlage: `.env.example`). Nach Ä
 | `MQTT_PORT` | `1883` | Port des MQTT-Servers |
 | `MQTT_USER` / `MQTT_PASSWORD` | – | Zugangsdaten, falls der Server sie verlangt |
 | `MQTT_TOPIC_PREFIX` | `ETV2628` | Präfix der Topics (siehe [Offene Punkte](#offene-punkte)) |
-| `LATITUDE` / `LONGITUDE` | `52.52` / `13.41` | Standort für das Wetter (Standard: Berlin Mitte). Der Ort aus den Einstellungen im Dashboard hat Vorrang |
+| `LATITUDE` / `LONGITUDE` | `49.4655` / `11.0973` | Standort für Wetter und Sonnenstand (Standard: Rudolf-Diesel-Fachschule Nürnberg). Der Ort aus den Einstellungen im Dashboard hat Vorrang |
 | `WEATHER_REFRESH_S` | `600` | Wie oft Wetterdaten abgefragt werden |
 | `HTTP_PORT` | `8000` | Port des Dashboards |
 | `DB_PATH` | `data/smart_classroom.db` | Speicherort der Datenbank |
@@ -288,8 +288,6 @@ Der Blick nach draußen stellt sich selbst ein:
 - **Jahreszeit:** nach dem Datum (Winter ab 1.12., Frühling ab 1.3., Sommer ab 1.6., Herbst ab 1.9.).
 - **Licht:** nach dem berechneten Sonnenstand am eingestellten Ort, mit Abendrot und Nacht.
 
-Unter `http://<pi-ip>:8000/?demo` lassen sich Wetterlagen und Uhrzeiten zum Zeigen auswählen, ohne die LED-Ampel zu verändern.
-
 ### Tagesplan: lüften und heizen
 
 `planner.py` erstellt aus der Vorhersage, den Raumwerten und den Grenzwerten einen Plan (Seite „Wetter“):
@@ -389,6 +387,5 @@ Diese Punkte sind in der Aufgabe noch offen oder widersprüchlich und sollten ge
 - **Topic-Präfix:** Die Vorgabe lautet `ETV2628/<ID>/<sensor>/<messwert>`, die Beispiele nennen jedoch `klasse/01/...`.
   Umgesetzt ist die Vorgabe `ETV2628`. Falls die Beispiele gelten, nur `MQTT_TOPIC_PREFIX=klasse` setzen.
 - **Gruppennummer:** `GROUP_ID` in `.env` eintragen.
-- **Standort für das Wetter:** im Dashboard unter „Einstellungen“ den Ort der Schule eintragen.
 - **Hardware nicht getestet:** Die Sensor- und GPIO-Anbindung ist ohne echten Pi nicht ausprobiert, nur die Logik und die Web-API.
   Beim ersten Start am Pi zuerst `uv run smart-classroom` im Vordergrund nutzen und die Log-Ausgaben prüfen.
