@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from typing import Literal, Sequence
 
 Level = Literal["green", "yellow", "red", "unknown"]
+# Was zu tun ist; das Dashboard wählt danach die Animation aus
+Action = Literal["ok", "soon", "open", "close", "unknown"]
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,7 @@ class Recommendation:
     reasons: list[str]
     temperature: float | None
     humidity: float | None
+    action: Action = "unknown"
 
 
 def describe(values: Sequence[float]) -> Stats | None:
@@ -115,9 +118,9 @@ def recommend_ventilation(
 
     too_cold = temperature is not None and temperature <= th.temp_min
     if red:
-        return Recommendation("red", "Jetzt lüften", red + yellow, temperature, humidity)
+        return Recommendation("red", "Jetzt lüften", red + yellow, temperature, humidity, "open")
     if too_cold and len(yellow) == 1:  # nur zu kalt, Luftfeuchte in Ordnung: nicht lüften
-        return Recommendation("yellow", "Zu kalt – Fenster schließen", yellow, temperature, humidity)
+        return Recommendation("yellow", "Zu kalt – Fenster schließen", yellow, temperature, humidity, "close")
     if yellow:
-        return Recommendation("yellow", "Bald lüften", yellow, temperature, humidity)
-    return Recommendation("green", "Raumluft in Ordnung", [], temperature, humidity)
+        return Recommendation("yellow", "Bald lüften", yellow, temperature, humidity, "soon")
+    return Recommendation("green", "Raumluft in Ordnung", [], temperature, humidity, "ok")

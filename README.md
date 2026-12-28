@@ -280,6 +280,10 @@ Die Ampel bewertet den Mittelwert der aktuellen Messungen (Temperatur und Luftfe
 | 🟡 Gelb | Zu kalt – Fenster schließen | Temperatur ≤ 18 °C bei unauffälliger Luftfeuchte |
 | 🔴 Rot | Jetzt lüften | Luftfeuchte ≥ 65 % oder Temperatur ≥ 28 °C |
 
+Das Dashboard zeigt dazu eine animierte Fensterszene: Bei Grün bleibt das Fenster zu, bei Gelb geht es einen Spalt auf,
+bei Rot öffnet es sich ganz und frische Luft strömt herein. Ist es zu kalt, schließt es sich bei Schneefall.
+Alle Animationen lassen sich unter `http://<pi-ip>:8000/?demo` per Knopfdruck ansehen, ohne die LED-Ampel zu verändern.
+
 Die Grenzwerte lassen sich im Dashboard ändern. Das Programm prüft, dass gelb unter rot liegt.
 Die Begründung zeigt das Dashboard gleich mit an (z. B. „Luftfeuchte 68 % ≥ 65 % (Rot-Grenze)“).
 

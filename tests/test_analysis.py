@@ -80,3 +80,11 @@ def test_too_cold_does_not_recommend_ventilation():
     th = Thresholds()
     assert "lüften" not in recommend_ventilation(16.0, 40.0, th).headline.lower()
     assert recommend_ventilation(16.0, 60.0, th).headline == "Bald lüften"  # zu feucht geht vor
+
+
+@pytest.mark.parametrize(
+    ("temperature", "humidity", "action"),
+    [(21.0, 45.0, "ok"), (21.0, 60.0, "soon"), (21.0, 70.0, "open"), (16.0, 45.0, "close"), (None, None, "unknown")],
+)
+def test_action_selects_animation(temperature, humidity, action):
+    assert recommend_ventilation(temperature, humidity, Thresholds()).action == action
