@@ -1,13 +1,16 @@
 # KI-Log
 
-Hier liegen unsere KI-Unterhaltungen (Pflicht laut Aufgabe).
+Hier stehen unsere KI-Unterhaltungen (Pflicht laut Aufgabe).
 
-Pro Sitzung eine Datei, z. B. `2026-12-11_sensoren-treiber.md`. Pro Eintrag festhalten:
+- Jede Person hat einen eigenen Ordner mit einer Datei pro Tag, z. B. `thilomrd/2026-12-28.md`. So gibt es beim gleichzeitigen Hochladen keine Konflikte.
+- Jeder Prompt ist ein Eintrag nach `_vorlage.md`. Die Überschrift muss genau so aussehen: `## 2026-12-28 14:02 | thilomrd | Thema`
+- Prompts stehen wörtlich da, Antworten zusammengefasst. Anhänge und private Links werden in eckigen Klammern beschrieben.
+- Die Zeile **Eigene Bewertung** füllt jede Person selbst aus.
+- Nicht hineinschreiben: Passwörter, Schlüssel, private Daten. Das Repo ist öffentlich.
 
-1. **Datum und Uhrzeit**
-2. **Verwendetes KI-Tool und Modell**
-3. **Unsere Frage / unser Prompt** (wörtlich oder sinngemäß)
-4. **Antwort der KI** (wörtlich oder als Auszug, wichtige Stellen kenntlich machen)
-5. **Was wir daraus gemacht haben** – übernommen, angepasst oder verworfen, und warum
+## Zusammenführen
 
-Vorlage: siehe `_vorlage.md`.
+    python3 scripts/ki_log_zusammenfuehren.py
+
+Das Skript sortiert alle Einträge beider Personen nach Zeit und schreibt sie in `ki-log/GESAMT.md`.
+Die Datei wird jedes Mal neu erzeugt, also nie von Hand bearbeiten.

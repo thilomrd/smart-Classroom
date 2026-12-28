@@ -1,24 +1,14 @@
-# KI-Log: <Thema der Sitzung>
+# KI-Log von <GitHub-Name>, TT.MM.JJJJ
 
-**Datum:** TT.MM.JJJJ, HH:MM
-**Tool / Modell:** z. B. Claude Haiku 5.5
-**Teammitglieder:** <Name 1>, <Name 2>
+## JJJJ-MM-TT HH:MM | <GitHub-Name> | <Thema>
 
----
-
-## Eintrag 1
+**Tool / Modell:** <z. B. Claude Opus 5.6>
 
 **Prompt:**
-> <unsere Frage>
+> <wörtlich>
 
-**Antwort (Auszug):**
-> <wichtige Teile der Antwort>
+**Antwort (Zusammenfassung):** <das Wichtigste in ein bis drei Sätzen>
 
-**Was wir damit gemacht haben:** <übernommen / angepasst / verworfen – und warum>
+**Ergebnis:** <Commit oder geänderte Dateien>
 
----
-
-## Eintrag 2
-
-**Prompt:**
-> …
+**Eigene Bewertung:** <übernommen, angepasst oder verworfen, und warum>

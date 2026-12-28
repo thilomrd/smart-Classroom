@@ -1,0 +1,240 @@
+# KI-Log gesamt
+
+Automatisch erzeugt, nicht von Hand bearbeiten.
+
+**Beteiligt:** thilomrd
+**Einträge:** 18
+
+## 2026-12-28 12:53 | thilomrd | Pinbelegung DHT22
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> Belegung DHT22 Pins
+
+**Antwort (Zusammenfassung):** Tabelle der vier Pins (VCC, DATA, NC, GND), dazu Pull-up 4,7 bis 10 kΩ, Entkopplung mit 100 nF, höchstens alle 2 Sekunden abfragen und Hinweis auf 3-Pin-Module.
+
+**Ergebnis:** Information für die Verkabelung, keine Änderung am Code.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 12:55 | thilomrd | Pinbelegung BME280
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> BME280
+
+**Antwort (Zusammenfassung):** Tabelle für I²C und SPI, Versorgung nur mit 3,3 V, Adressen 0x76 und 0x77, I²C-Pins am Raspberry Pi, Unterschied zum BMP280 an der Chip-ID.
+
+**Ergebnis:** Information für die Verkabelung, keine Änderung am Code.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 13:49 | thilomrd | Bisherigen Chat übernehmen
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> [Link zu einem geteilten Claude-Chat] bitte speichere alles und merke es dir was in den dateien steht und zeige mir die weboberfläche
+
+**Antwort (Zusammenfassung):** Chat gelesen und Projektstand notiert. Die Dateien waren beim Teilen ausgeblendet, das Dashboard auf dem Pi war von außen nicht erreichbar. Anleitung zum Öffnen über die IP-Adresse gegeben.
+
+**Ergebnis:** Projektstand übernommen, Weboberfläche noch nicht sichtbar.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 13:55 | thilomrd | Code einlesen und prüfen
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> [Screenshot des GitHub-Repos] sag mir wie ich alle diese Dateien kopieren kann und bei dir einfügen
+
+**Antwort (Zusammenfassung):** Kopieren war nicht nötig, das öffentliche Repo wurde direkt gelesen. Dashboard mit Testdaten gestartet und fünf Punkte gefunden: `gpiod` fehlt in `pyproject.toml`, falsche Gruppennummer, falsche Empfehlung bei Kälte, unvollständige Anleitung, überlappende Eingabefelder.
+
+**Ergebnis:** Mängelliste, Umsetzung im nächsten Eintrag.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 14:00 | thilomrd | Korrekturen hochladen
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> [Screenshot des neuen Repos] sende diese Verbesserungen auf mein Github konto thilomrd hoch
+
+**Antwort (Zusammenfassung):** Fünf Punkte behoben und getestet. Der erste Upload wurde abgelehnt, weil die Schreibberechtigung für GitHub fehlte. Zwei Wege zum Freischalten erklärt.
+
+**Ergebnis:** Commits `16df8d7` und `924fb22`, nach der Freigabe hochgeladen.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 14:02 | thilomrd | Animationen je Ampelfarbe
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> ändere die Applikation und weboberfläche bei mir so das sie animationen für die jeweiligen Farben hat bei Farbe rot als beispiel Fenster Öffnen etc. etc.
+
+**Antwort (Zusammenfassung):** Gezeichnete Fensterszene mit eigener Animation für Grün, Gelb, zu kalt und Rot eingebaut.
+
+**Ergebnis:** Commit `dc32800`. Später durch die gerenderte Szene ersetzt.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 14:04 | thilomrd | Freigabe bestätigt
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> fertig
+
+**Antwort (Zusammenfassung):** Upload bestätigt und Prüfschritte für den Pi genannt (Hardware-Check, Gruppennummer, Autostart).
+
+**Ergebnis:** Keine Änderung am Code.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 14:06 | thilomrd | Übersicht und neues Design
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> Ich möchte auch hier eine Übersicht wie bei den Laboren und eine richtige Animation mit Schneeflocken für winter eine sonne im sommer etc. mach es mir professioneller und farblich besser abgestimmt
+
+**Antwort (Zusammenfassung):** Dashboard im Aufbau der Seite „Meine Labore“ neu gestaltet: Messkarten, Zeigerinstrumente, Verlauf, Auswertung und Fensterblick mit Jahreszeiten.
+
+**Ergebnis:** Commit `fda524d`, zusammen mit dem nächsten Eintrag.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 14:07 | thilomrd | Farben ändern
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> nicht in diesen farben ich möchte das es professionell aussieht
+
+**Antwort (Zusammenfassung):** Pinke Akzente verworfen. Palette auf Marineblau, Weiß und Blaugrau umgestellt, Ampelfarben nur noch für den Zustand.
+
+**Ergebnis:** Commit `fda524d`.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 14:17 | thilomrd | Wettervorschau mit Heiz- und Lüftungsplan
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> erstelle mir eine Wettervorschau mit Empfehlungen für heizen und lüften, als Beispiel wenn es abends kalt werden soll sollte man mittags rum lüften und abends dann die heizung einschalten und ändere die Schneeflocken aus der Animation und mach das automatisch passend zum wetter, wenn es heute regent soll eine regenanimation kommen ohne das ich es einstellen muss und die Jahreszeiten sollen sich automatisch nach den Datums richten
+
+**Antwort (Zusammenfassung):** Vorhersage von Open-Meteo eingebunden und `planner.py` geschrieben, das aus Vorhersage, Raumwerten und Grenzwerten einen Tagesplan erstellt. Bild richtet sich nach echtem Wetter und Datum.
+
+**Ergebnis:** Commit `3ab2881`.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 14:20 | thilomrd | Getrennte Seiten und Speicherdauer
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> ich möchte wenn ich auf Übersicht bin nur die Übersicht sehen und wenn ich auf Verlauf gehe nur den Verlauf die werte sollen allerdings für 30 Tage immer gespeichert werden
+
+**Antwort (Zusammenfassung):** Jeder Menüpunkt zeigt nur seine Seite. Messwerte bleiben mindestens 30 Tage gespeichert, voreingestellt ist ein Jahr.
+
+**Ergebnis:** Commit `3ab2881`.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 14:20 | thilomrd | Realistische Darstellung
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> ich möchte das das alles realistischer aussieht und nicht wie in einem Cartoon
+
+**Antwort (Zusammenfassung):** Klassenzimmer und Landschaften mit Blender modelliert und gerendert, Himmel, Regen, Schnee und Nebel per WebGL berechnet.
+
+**Ergebnis:** Commit `3ab2881`. Skripte in `tools/render/`.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 14:24 | thilomrd | Licht nach Tageszeit
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> das licht soll sich an den Tag anpassen
+
+**Antwort (Zusammenfassung):** Licht folgt dem berechneten Sonnenstand am Standort, mit Tageslicht, Abendrot und Nacht.
+
+**Ergebnis:** Commit `3ab2881`.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 14:30 | thilomrd | Automatisch hochladen
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> uploade auch gleich alles auf Github was du änderst
+
+**Antwort (Zusammenfassung):** Jede Änderung wird seitdem direkt auf GitHub hochgeladen.
+
+**Ergebnis:** Arbeitsweise geändert.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:00 | thilomrd | Vorschau entfernen, Standort Schule
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> [Screenshot des Dashboards] bitte entferne den die Auswahlmöglichkeiten mit Vorschau und übernehme alles vom Standpunkt der Rudolf Diesel Fachschule in Nbg als Längen und Breiten koordinaten
+
+**Antwort (Zusammenfassung):** Auswahlleiste entfernt, Standort auf 49,4655° N und 11,0973° O gesetzt, Meldung „ResizeObserver loop“ behoben.
+
+**Ergebnis:** Commit `3bf5f96`.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:02 | thilomrd | Luftdruck auf Meereshöhe
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> [Screenshot der Messkarten] rechne beim Luftdruck mit dem Platz 90489 Nürnberg mit ein
+
+**Antwort (Zusammenfassung):** Anzeige wird auf Meereshöhe umgerechnet (315 m, von der KI geschätzt), mit Vergleichswert des Wetterdienstes. Datenbank und MQTT behalten den Rohwert.
+
+**Ergebnis:** Commits `6690281` und `878da0d`. Höhe muss am Wetterdienst-Wert geprüft werden.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:03 | thilomrd | Einschätzung der Note
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> welche Note würdest du uns derzeit für alles geben
+
+**Antwort (Zusammenfassung):** Technik und Dashboard 1 bis 2, Abgabe im damaligen Stand etwa 3. Offen: KI-Log, MQTT, Nachweis am Pi. Der Bewertungsbogen lag der KI nicht vor.
+
+**Ergebnis:** Liste der offenen Punkte, keine Änderung am Code.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:08 | thilomrd | Dauerhaftes KI-Log
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> wir sollen alles mit KI machen und erstelle dauerhaft ein KI Log das sich mit jedem Prompt auf github aktualisiert und schreibe es so das ich es im späteren Verlauf mit meinem Partner zusammenführe kann, was meinst du mit Nachweis am PI
+
+**Antwort (Zusammenfassung):** Dieses Log angelegt, mit einer Datei je Person und Tag, dazu ein Skript zum Zusammenführen und `CLAUDE.md` mit der Log-Regel. Erklärt, was mit dem Nachweis am Pi gemeint ist.
+
+**Ergebnis:** Ordner `ki-log/`, `scripts/ki_log_zusammenfuehren.py`, `CLAUDE.md`.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_

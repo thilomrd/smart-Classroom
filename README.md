@@ -369,7 +369,7 @@ smart-classroom/
 ├── scripts/
 │   ├── install_service.sh    richtet den Dienst ein
 │   └── update.sh             Update und Neustart
-└── ki-log/                   KI-Unterhaltungen (Pflicht laut Aufgabe)
+└── ki-log/                   KI-Unterhaltungen (Pflicht laut Aufgabe), je Person ein Ordner
 ```
 
 ---
