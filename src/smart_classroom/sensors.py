@@ -117,7 +117,7 @@ def build_sensors(settings: Settings) -> list[Sensor]:
         log.info("Simulationsmodus aktiv – es werden keine echten Sensoren gelesen")
         return [
             SimulatedSensor("dht22", 21.5, 48.0, seed=1),
-            SimulatedSensor("bme280", 21.7, 47.9, pressure=1013.2, seed=2),
+            SimulatedSensor("bme280", 21.7, 47.9, pressure=977.0, seed=2),
         ]
 
     sensors: list[Sensor] = []
