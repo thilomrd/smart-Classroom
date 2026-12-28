@@ -13,10 +13,10 @@ from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .analysis import Thresholds, describe, downsample, sea_level_pressure, share_above, trend_per_hour
+from .analysis import Recommendation, Thresholds, describe, downsample, sea_level_pressure, share_above, trend_per_hour
 from .collector import SharedState
 from .models import METRICS
-from .planner import make_plan
+from .planner import make_plan, outdoor_advice
 from .storage import Storage
 from .weather import WMO_TEXT, WeatherClient, find_place
 
@@ -58,7 +58,15 @@ def create_app(
             reading["raw"] = reading["value"]
             reading["value"] = display(reading["metric"], reading["value"])
         snapshot["altitude_m"] = altitude_m
-        snapshot["weather"] = weather.current()
+        outside = snapshot["weather"] = weather.current()
+        rec = snapshot["recommendation"]
+        snapshot["outdoor_advice"] = (
+            outdoor_advice(
+                Recommendation(**rec), outside.get("temperature"), outside.get("humidity"), storage.thresholds()
+            )
+            if rec and outside
+            else None  # ohne Internet gelten nur die Raumwerte
+        )
         snapshot["group"] = group_id
         snapshot["location"] = weather.location()
         return snapshot

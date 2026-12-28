@@ -76,8 +76,12 @@ function renderHero() {
   $("hero").dataset.level = rec?.level ?? "unknown";
   $("rec-title").textContent = rec?.headline ?? "Warte auf Messwerte";
   $("rec-reasons").textContent = rec ? rec.reasons.join(", ") || "Temperatur und Luftfeuchte liegen im grünen Bereich." : "Sobald ein Sensor Werte liefert, erscheint hier die Empfehlung.";
+  // Außenluft: Warnungen und Dauer vom Server, ohne Wetterdaten gilt die feste Dauer je Jahreszeit
+  const outdoor = latest.outdoor_advice, warnings = outdoor?.warnings ?? [];
+  $("rec-outdoor").hidden = !warnings.length;
+  $("rec-outdoor").innerHTML = warnings.map((t) => `<li>${esc(t)}</li>`).join("");
   const minutes = season === "winter" ? 5 : 10;
-  $("rec-step").textContent = { ok: "Die Fenster können zu bleiben.", soon: `In der nächsten Pause ${minutes} Minuten lüften.`, open: `Fenster ganz öffnen, etwa ${minutes} Minuten lang.`, close: "Fenster schließen und die Heizung prüfen." }[rec?.action] ?? "";
+  $("rec-step").textContent = outdoor?.step ?? { ok: "Die Fenster können zu bleiben.", soon: `In der nächsten Pause ${minutes} Minuten lüften.`, open: `Fenster ganz öffnen, etwa ${minutes} Minuten lang.`, close: "Fenster schließen und die Heizung prüfen." }[rec?.action] ?? "";
 }
 
 /* ---------- Wetter und Tagesplan ---------- */

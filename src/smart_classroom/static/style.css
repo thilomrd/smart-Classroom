@@ -36,6 +36,7 @@ select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--in);b
 [data-level=green]{--st:var(--ok)}[data-level=yellow]{--st:var(--warn)}[data-level=red]{--st:var(--bad)}
 .advice{display:flex;gap:20px;align-items:center;padding:clamp(18px,2.2vw,28px);border-left:6px solid var(--st,var(--line));background:color-mix(in srgb,var(--st,var(--line)) 9%,var(--card));transition:border-color .8s}
 .advice h2{font-size:clamp(24px,2.5vw,31px);margin:4px 0 8px}
+.outdoor{list-style:none;margin:12px 0 0;padding:0 0 0 12px;border-left:3px solid var(--warn);font-size:15px}.outdoor li+li{margin-top:6px}
 .step{font-weight:600;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.step:empty{display:none}
 .lamp{flex:none;display:grid;gap:9px;padding:10px;border-radius:30px;background:#1b2739}
 .lamp i{width:32px;height:32px;border-radius:50%;background:#2a3a59;transition:background-color .6s}

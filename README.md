@@ -281,6 +281,12 @@ Die Ampel bewertet den Mittelwert der aktuellen Messungen (Temperatur und Luftfe
 | 🟡 Gelb | Zu kalt – Fenster schließen | Temperatur ≤ 18 °C bei unauffälliger Luftfeuchte |
 | 🔴 Rot | Jetzt lüften | Luftfeuchte ≥ 65 % oder Temperatur ≥ 28 °C |
 
+**Außenluft:** Bei Gelb oder Rot vergleicht das Dashboard den Raum zusätzlich mit dem aktuellen Wetter:
+
+- Es warnt, wenn es draußen nicht kühler ist oder die Außenluft nicht weniger Wasser enthält (absolute Feuchte in g/m³).
+- Es nennt die Lüftungsdauer: 5 Minuten unter 5 °C, 10 Minuten unter 15 °C, sonst 20 Minuten. Mit Warnung höchstens 10 Minuten, und höchstens 5, wenn Lüften gegen keinen der Auslöser hilft.
+- Die LED-Ampel und ihre Farbe folgen weiterhin nur den einstellbaren Grenzwerten. Ohne Internet gelten nur die Raumwerte.
+
 Das Dashboard zeigt dazu ein gerendertes Klassenzimmerfenster: Bei Grün bleibt es zu, bei Gelb geht ein Flügel einen
 Spalt auf, bei Rot öffnen sich beide Flügel. Ist es zu kalt, schließt es sich.
 Der Blick nach draußen stellt sich selbst ein:

@@ -2,8 +2,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from smart_classroom.analysis import Thresholds
-from smart_classroom.planner import Hour, absolute_humidity, make_plan
+from smart_classroom.analysis import Thresholds, recommend_ventilation
+from smart_classroom.planner import Hour, absolute_humidity, make_plan, outdoor_advice
 from smart_classroom.weather import DAILY_VARS, HOURLY_VARS, WeatherClient, parse_forecast
 
 DAY = datetime(2026, 12, 28)
@@ -89,3 +89,27 @@ def test_failed_fetch_is_not_repeated_immediately(monkeypatch):
     client = WeatherClient(52.5, 13.4)
     assert client.current() is None and client.forecast() is None
     assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("indoor", "outdoor", "minutes", "helps", "warnings"),
+    [
+        ((30, 40), (35, 40), 5, False, 2),  # draußen heißer und feuchter: nur kurz
+        ((22, 70), (-2, 80), 5, True, 0),  # Frost: hilft, aber kurz
+        ((22, 70), (10, 80), 10, True, 0),
+        ((29, 50), (20, 60), 20, True, 0),
+        ((22, 70), (24, 40), 10, True, 1),  # wärmer, aber trockener: hilft gegen Feuchte
+        ((22, 70), (21, 95), 5, False, 1),  # kühler, aber feuchter: hilft nicht
+    ],
+)
+def test_outdoor_advice(indoor, outdoor, minutes, helps, warnings):
+    th = Thresholds()
+    advice = outdoor_advice(recommend_ventilation(*indoor, th), *outdoor, th)
+    assert (advice["minutes"], advice["helps"], len(advice["warnings"])) == (minutes, helps, warnings)
+
+
+def test_outdoor_advice_only_when_airing_is_recommended():
+    th = Thresholds()
+    assert outdoor_advice(recommend_ventilation(21, 45, th), 35, 50, th) is None  # grün
+    assert outdoor_advice(recommend_ventilation(16, 45, th), 5, 50, th) is None  # zu kalt
+    assert outdoor_advice(recommend_ventilation(22, 70, th), None, None, th) is None

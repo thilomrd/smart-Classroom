@@ -6,7 +6,7 @@ import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from .analysis import Thresholds
+from .analysis import Recommendation, Thresholds
 
 HEATING_LIMIT = 15.0  # Heizgrenze: unter dieser Außentemperatur wird üblicherweise geheizt (°C)
 RAIN_MM = 0.3  # ab dieser Menge pro Stunde gilt eine Stunde als nass
@@ -45,6 +45,62 @@ def deg(value: float) -> str:
     return f"{round(value) + 0} °C".replace("-", "−")
 
 
+def airing_minutes(outdoor_t: float) -> int:
+    """Je kälter es draußen ist, desto schneller ist die Luft ausgetauscht."""
+    return 5 if outdoor_t < 5 else 10 if outdoor_t < 15 else 20
+
+
+def outdoor_advice(
+    rec: Recommendation, outdoor_t: float | None, outdoor_h: float | None, th: Thresholds
+) -> dict | None:
+    """Ergänzt die Lüftungsempfehlung um Dauer und Warnungen nach dem Wetter draußen.
+
+    Die Farbe der Ampel ändert sich dadurch nicht, sie folgt nur den Grenzwerten.
+    """
+    if rec.action not in ("open", "soon") or outdoor_t is None:
+        return None
+    indoor_t, indoor_h = rec.temperature, rec.humidity
+    warnings = []
+    warmer = indoor_t is not None and outdoor_t >= indoor_t
+    if warmer:
+        warnings.append(
+            f"Draußen ist es mit {_comma(outdoor_t)} °C nicht kühler als im Raum ({_comma(indoor_t)} °C), "
+            "Lüften kühlt den Raum nicht."
+        )
+    wetter = False
+    if None not in (indoor_t, indoor_h, outdoor_h):
+        outside, inside = absolute_humidity(outdoor_t, outdoor_h), absolute_humidity(indoor_t, indoor_h)
+        wetter = outside >= inside
+        if wetter:
+            warnings.append(
+                f"Die Luft draußen enthält nicht weniger Wasser als die im Raum ({_comma(outside)} zu "
+                f"{_comma(inside)} g/m³), die Luftfeuchte sinkt dadurch nicht."
+            )
+
+    # Hilft Lüften gegen mindestens einen der Gründe, aus denen die Ampel anschlägt?
+    too_warm = indoor_t is not None and indoor_t >= th.temp_yellow
+    too_damp = indoor_h is not None and indoor_h >= th.humidity_yellow
+    helps = (too_warm and not warmer) or (too_damp and not wetter)
+    minutes = airing_minutes(outdoor_t)
+    if not helps:
+        minutes = 5
+        step = "Nur kurz lüften, höchstens 5 Minuten, danach die Fenster wieder schließen."
+    else:
+        if warnings:
+            minutes = min(minutes, 10)
+        cold = f" Draußen sind es {deg(outdoor_t)}, länger kühlt nur den Raum aus." if outdoor_t < 5 else ""
+        step = (
+            f"Fenster ganz öffnen, etwa {minutes} Minuten lang."
+            if rec.action == "open"
+            else f"In der nächsten Pause {minutes} Minuten lüften."
+        ) + cold
+    return {"minutes": minutes, "helps": helps, "step": step, "warnings": warnings}
+
+
+def _comma(value: float) -> str:
+    return f"{value:.1f}".replace(".", ",").replace("-", "−")
+
+
 def _ventilation(day: list[Hour], when: str, indoor_t: float | None, indoor_h: float | None) -> dict:
     inside = indoor_t if indoor_t is not None else 21.0
     top = max(h.temperature for h in day)
@@ -59,7 +115,7 @@ def _ventilation(day: list[Hour], when: str, indoor_t: float | None, indoor_h: f
     first, last = max(pairs, key=score)
     end = last.time + timedelta(hours=1)
     mean = (first.temperature + last.temperature) / 2
-    minutes = 5 if mean < 5 else 10 if mean < 15 else 20
+    minutes = airing_minutes(mean)
     span = f"{when}zwischen {first.time.hour} und {end.hour or 24} Uhr"
 
     if warm:
