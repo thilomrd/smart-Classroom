@@ -3,7 +3,7 @@
 Automatisch erzeugt, nicht von Hand bearbeiten.
 
 **Beteiligt:** thilomrd
-**Einträge:** 26
+**Einträge:** 27
 
 ## 2026-12-28 12:53 | thilomrd | Pinbelegung DHT22
 
@@ -340,5 +340,18 @@ Automatisch erzeugt, nicht von Hand bearbeiten.
 **Antwort (Zusammenfassung):** Stand b6f4a05 von Nebelatomic zusammengeführt: bis zu drei Leseversuche und interner Pull-up für den DHT22, Tests, SSH-Befehlsdatei und erweiterte Anleitung. Eigene Einstellungen und Funktionen blieben. Der Pull-up wird zusätzlich über `pinctrl` gesetzt, weil neuere Systeme `raspi-gpio` nicht mehr mitbringen.
 
 **Ergebnis:** Commit `aad1f0d` mit Tests, auf dem Pi noch nicht geprüft.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:23 | thilomrd | Verbesserungsvorschläge
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> was würdest du noch verbessern
+
+**Antwort (Zusammenfassung):** Vorgeschlagen: Ampel bei Sensorausfall abschalten statt die alte Farbe zu zeigen, Flackern an der Grenze verhindern, Einstellungen schützen, beide Sensoren vergleichen, echte Repo-Adresse in die README. Dazu Test auf dem Pi, MQTT klären und Präsentation üben.
+
+**Ergebnis:** Keine Änderung am Code. Umsetzung angeboten, noch nicht beauftragt.
 
 **Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
