@@ -8,88 +8,81 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header class="band">
-  <div class="wrap">
-    <div class="hrow">
-      <div>
-        <h1>Smart Classroom</h1>
-        <p class="sub"><span id="group"></span>Raumklima im Klassenzimmer, jede Minute frisch gemessen.</p>
-      </div>
-      <div class="hright">
-        <div class="total"><div id="total-ring"></div><div><div class="lbl">Im grünen Bereich</div><div class="big" id="total-text">wird berechnet</div></div></div>
-        <div class="seg" id="theme" role="group" aria-label="Ansicht hell oder dunkel"><button type="button" data-th="light">Hell</button><button type="button" data-th="dark">Dunkel</button><button type="button" data-th="auto">Auto</button></div>
-      </div>
-    </div>
-    <div class="stats" id="stats"></div>
+<header>
+  <div class="wrap hrow">
+    <div><h1>Smart Classroom</h1><p class="sub"><span id="group"></span>Raumklima im Klassenzimmer</p></div>
+    <div class="seg" id="theme" role="group" aria-label="Ansicht hell oder dunkel"><button type="button" data-th="light">Hell</button><button type="button" data-th="dark">Dunkel</button><button type="button" data-th="auto">Auto</button></div>
   </div>
+  <nav class="tabs" aria-label="Seiten"><div class="wrap"><a href="#uebersicht">Übersicht</a><a href="#wetter">Wetter</a><a href="#verlauf">Verlauf</a><a href="#auswertung">Auswertung</a><a href="#einstellungen">Einstellungen</a></div></nav>
 </header>
-<nav class="tabs" aria-label="Bereiche"><div class="wrap"><a href="#uebersicht">Übersicht</a><a href="#verlauf">Verlauf</a><a href="#auswertung">Auswertung</a><a href="#grenzwerte">Grenzwerte</a></div></nav>
 
-<main class="band"><div class="wrap">
+<main class="wrap">
   <p id="status" role="status" hidden></p>
 
-  <section class="demo" id="demo" aria-label="Vorschau" hidden>
-    <b>Vorschau, keine echte Bewertung</b>
-    <label>Ampel<select data-demo="action"><option value="">Live</option><option value="ok">Grün</option><option value="soon">Gelb</option><option value="close">Gelb, zu kalt</option><option value="open">Rot</option></select></label>
-    <label>Jahreszeit<select data-demo="season"><option value="">Live</option><option value="winter">Winter</option><option value="spring">Frühling</option><option value="summer">Sommer</option><option value="autumn">Herbst</option></select></label>
-    <label>Wetter<select data-demo="sky"><option value="">Live</option><option value="clear">Klar</option><option value="cloudy">Bewölkt</option><option value="rain">Regen</option><option value="snow">Schneefall</option></select></label>
-    <label>Tageszeit<select data-demo="day"><option value="">Live</option><option value="1">Tag</option><option value="0">Nacht</option></select></label>
-  </section>
+  <div data-page="uebersicht">
+    <section class="demo" id="demo" aria-label="Vorschau" hidden>
+      <b>Vorschau, keine echte Bewertung</b>
+      <label>Ampel<select data-demo="action"><option value="">Echte Bewertung</option><option value="ok">Grün</option><option value="soon">Gelb</option><option value="close">Gelb, zu kalt</option><option value="open">Rot</option></select></label>
+      <label>Wetterlage<select data-demo="weather"><option value="">Echtes Wetter</option><option value="spring">Frühlingstag</option><option value="summer">Sommertag</option><option value="rain">Regentag im Herbst</option><option value="autumn">Sonniger Herbsttag</option><option value="winter">Wintertag ohne Schnee</option><option value="winterrain">Regentag im Winter</option><option value="snow">Schneefall</option><option value="fog">Nebel</option></select></label>
+      <label>Uhrzeit<input type="range" data-demo="time" min="0" max="24" step="0.25" value="0"><output id="demo-time">jetzt</output></label>
+    </section>
 
-  <section class="hero" id="uebersicht" data-action="unknown" data-level="unknown">
-    <div class="advice">
-      <div class="lamp" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></div>
-      <div aria-live="polite">
-        <p class="cap">Lüftungsempfehlung</p>
-        <h2 id="rec-title">Warte auf Messwerte</h2>
-        <p id="rec-reasons"></p>
-        <p class="step" id="rec-step"></p>
+    <section class="hero" id="hero" data-level="unknown">
+      <div class="scene" role="img" id="scene" aria-label="Fenster mit Blick nach draußen"><canvas id="view"></canvas><p class="tagline" id="scene-label"></p></div>
+      <div class="advice">
+        <div class="lamp" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+        <div aria-live="polite">
+          <p class="cap">Lüftungsempfehlung</p>
+          <h2 id="rec-title">Warte auf Messwerte</h2>
+          <p id="rec-reasons"></p>
+          <p class="step" id="rec-step"></p>
+        </div>
       </div>
-    </div>
-    <div class="scene" role="img" id="scene" aria-label="Fenster mit Blick nach draußen">
-      <canvas id="view"></canvas>
-      <div class="win"><div class="sash l"></div><div class="sash r"></div></div>
-      <svg viewBox="0 0 640 360" aria-hidden="true">
-        <rect class="sill" x="122" y="277" width="396" height="13" rx="3"/><rect class="shade" x="122" y="289" width="396" height="4"/>
-        <g class="rad"><rect x="180" y="308" width="280" height="60" rx="5"/><path d="M200 316V360M220 316V360M240 316V360M260 316V360M280 316V360M300 316V360M320 316V360M340 316V360M360 316V360M380 316V360M400 316V360M420 316V360M440 316V360"/></g>
-        <g class="plant"><path d="M64 276C58 236 40 216 22 206C26 240 42 262 62 276ZM66 276C60 226 66 196 78 174C92 206 88 244 70 276ZM70 276C78 246 94 230 112 224C108 250 92 268 72 278Z"/><path class="vein" d="M64 274C56 246 44 226 30 214M69 274C70 240 74 210 78 186M72 275C82 254 94 240 106 230"/><path class="pot" d="M44 274H92L86 316H50Z"/><path class="rim" d="M40 268H96V280H40Z"/></g>
-        <path class="table" d="M20 316H118V323H20ZM30 323H37V360H30ZM101 323H108V360H101Z"/>
-        <g class="air in"><path d="M300 236C230 262 190 306 20 296"/><path d="M290 212C220 222 160 262 8 246"/><path d="M340 236C410 262 450 306 622 294"/><path d="M350 212C420 222 480 262 634 244"/><path d="M320 246C318 290 300 330 250 350"/></g>
-        <g class="air out"><path d="M12 80C90 34 190 70 306 92"/><path d="M8 116C100 80 200 100 300 116"/><path d="M628 80C550 34 450 70 334 92"/><path d="M632 116C540 80 440 100 340 116"/></g>
-      </svg>
-      <p class="tagline" id="scene-label"></p>
-    </div>
-  </section>
+    </section>
+    <section class="today" id="today" hidden></section>
+    <section class="grid" id="cards" aria-label="Aktuelle Messwerte"></section>
+    <section class="block summary"><div id="total-ring"></div><div><h3>Raumklima der letzten 24 Stunden</h3><p id="total-text" class="small">wird berechnet</p></div><div class="stats" id="stats"></div></section>
+  </div>
 
-  <section class="grid" id="cards" aria-label="Aktuelle Messwerte"></section>
+  <div data-page="wetter" hidden>
+    <div class="shead"><div><h2>Wetter und Tagesplan</h2><p class="small" id="place"></p></div></div>
+    <section class="two" id="plan"></section>
+    <section class="block"><h3>Nächste 24 Stunden</h3><div id="hours24"></div></section>
+    <section class="days" id="days"></section>
+    <p class="small">Der Plan berechnet sich aus Wettervorhersage, Raumtemperatur und euren Grenzwerten. Zeigt die Ampel Rot, geht sie vor. Während des Unterrichts zusätzlich in jeder Pause kurz lüften. Wetterdaten: <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
+  </div>
 
-  <section class="block" id="verlauf">
-    <div class="shead"><h2>Verlauf</h2>
+  <div data-page="verlauf auswertung" hidden>
+    <div class="shead"><h2 id="charts-title">Verlauf</h2>
       <div class="ctl">
         <div class="seg" id="metric" role="group" aria-label="Messgröße"><button type="button" value="temperatur">Temperatur</button><button type="button" value="luftfeuchte">Luftfeuchte</button><button type="button" value="luftdruck">Luftdruck</button></div>
         <div class="seg" id="hours" role="group" aria-label="Zeitraum"><button type="button" value="1">1 Std.</button><button type="button" value="6">6 Std.</button><button type="button" value="24">24 Std.</button><button type="button" value="168">7 Tage</button><button type="button" value="720">30 Tage</button></div>
       </div>
     </div>
-    <div class="chart-box"><canvas id="chart"></canvas></div>
-  </section>
-
-  <div class="two">
-    <section class="block" id="auswertung"><h2>Auswertung</h2><p class="small" id="analysis-sub"></p><div class="scroll" id="analysis"></div></section>
-    <section class="block" id="grenzwerte"><h2>Grenzwerte für die Ampel</h2>
-      <p class="small">Neue Werte gelten ab der nächsten Messung.</p>
-      <form id="thresholds-form">
-        <fieldset><legend>Luftfeuchte in %</legend>
-          <label><i class="dot y"></i>Gelb ab<input name="humidity_yellow" type="number" step="0.5" min="0" max="100" required></label>
-          <label><i class="dot r"></i>Rot ab<input name="humidity_red" type="number" step="0.5" min="0" max="100" required></label></fieldset>
-        <fieldset><legend>Temperatur in °C</legend>
-          <label><i class="dot b"></i>Zu kalt bis<input name="temp_min" type="number" step="0.5" required></label>
-          <label><i class="dot y"></i>Gelb ab<input name="temp_yellow" type="number" step="0.5" required></label>
-          <label><i class="dot r"></i>Rot ab<input name="temp_red" type="number" step="0.5" required></label></fieldset>
-        <div class="send"><button type="submit" class="go">Grenzwerte speichern</button><span id="thresholds-msg" role="status"></span></div>
-      </form></section>
   </div>
-  <p class="small foot">Wetterdaten: <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
-</div></main>
+  <section class="block" data-page="verlauf" hidden><div class="chart-box"><canvas id="chart"></canvas></div><p class="small" id="chart-note"></p></section>
+  <section class="block" data-page="auswertung" hidden><p class="small" id="analysis-sub"></p><div class="scroll" id="analysis"></div></section>
+
+  <div data-page="einstellungen" hidden>
+    <div class="shead"><h2>Einstellungen</h2></div>
+    <div class="two">
+      <section class="block"><h3>Grenzwerte für die Ampel</h3><p class="small">Neue Werte gelten ab der nächsten Messung.</p>
+        <form id="thresholds-form">
+          <fieldset><legend>Luftfeuchte in %</legend>
+            <label><i class="dot y"></i>Gelb ab<input name="humidity_yellow" type="number" step="0.5" min="0" max="100" required></label>
+            <label><i class="dot r"></i>Rot ab<input name="humidity_red" type="number" step="0.5" min="0" max="100" required></label></fieldset>
+          <fieldset><legend>Temperatur in °C</legend>
+            <label><i class="dot b"></i>Zu kalt bis<input name="temp_min" type="number" step="0.5" required></label>
+            <label><i class="dot y"></i>Gelb ab<input name="temp_yellow" type="number" step="0.5" required></label>
+            <label><i class="dot r"></i>Rot ab<input name="temp_red" type="number" step="0.5" required></label></fieldset>
+          <div class="send"><button type="submit" class="go">Grenzwerte speichern</button><span id="thresholds-msg" role="status"></span></div>
+        </form></section>
+      <section class="block"><h3>Ort für das Wetter</h3><p class="small">Wetter, Vorhersage und Tageslicht im Bild richten sich nach diesem Ort.</p>
+        <form id="place-form" class="one"><label class="wide">Ort oder Postleitzahl<input name="name" type="text" minlength="2" maxlength="80" autocomplete="off" required></label>
+        <div class="send"><button type="submit" class="go">Ort speichern</button><span id="place-msg" role="status"></span></div></form></section>
+    </div>
+  </div>
+</main>
 <script src="/static/vendor/chart.umd.js"></script>
 <script src="/static/scene.js"></script>
 <script src="/static/app.js"></script>

@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
+import statistics
 import time
 from dataclasses import asdict
 from pathlib import Path
 
+import httpx
 from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -13,8 +16,9 @@ from fastapi.staticfiles import StaticFiles
 from .analysis import Thresholds, describe, downsample, share_above, trend_per_hour
 from .collector import SharedState
 from .models import METRICS
+from .planner import make_plan
 from .storage import Storage
-from .weather import WeatherClient
+from .weather import WMO_TEXT, WeatherClient, find_place
 
 STATIC_DIR = Path(__file__).parent / "static"
 MAX_HOURS = 24 * 366
@@ -48,6 +52,7 @@ def create_app(
         snapshot = state.snapshot()
         snapshot["weather"] = weather.current()
         snapshot["group"] = group_id
+        snapshot["location"] = weather.location()
         return snapshot
 
     @app.get("/api/weather")
@@ -56,6 +61,56 @@ def create_app(
         if data is None:
             raise HTTPException(status_code=503, detail="Wetterdaten momentan nicht verfügbar")
         return data
+
+    @app.get("/api/forecast")
+    def forecast() -> dict:
+        data = weather.forecast()
+        if data is None:
+            raise HTTPException(status_code=503, detail="Wettervorhersage momentan nicht verfügbar")
+        readings = [r for r in state.snapshot()["readings"] if time.time() - r["ts"] < 900]
+
+        def indoor(metric: str) -> float | None:
+            values = [r["value"] for r in readings if r["metric"] == metric]
+            return statistics.fmean(values) if values else None
+
+        now = data["now"]
+        start = now.replace(minute=0, second=0, microsecond=0)
+        hours = [h for h in data["hours"] if h.time >= start][:24]
+        return {
+            "now": now.isoformat(timespec="minutes"),
+            "location": weather.location(),
+            "plan": make_plan(
+                data["hours"], now, indoor("temperatur"), indoor("luftfeuchte"), storage.thresholds()
+            ),
+            "hours": [
+                {
+                    "time": h.time.isoformat(),
+                    "temperature": h.temperature,
+                    "precipitation": h.rain_mm,
+                    "precipitation_probability": h.rain_prob,
+                    "weather_code": h.code,
+                    "description": WMO_TEXT.get(h.code, "Unbekannt"),
+                    "is_day": h.is_day,
+                }
+                for h in hours
+            ],
+            "days": [d for d in data["days"] if d["date"] >= now.date().isoformat()],
+        }
+
+    @app.put("/api/location")
+    def put_location(body: dict = Body(...)) -> dict:
+        name = str(body.get("name", "")).strip()
+        if not 2 <= len(name) <= 80:
+            raise HTTPException(status_code=422, detail="Bitte einen Ort oder eine Postleitzahl eingeben")
+        try:
+            place = find_place(name)
+        except (httpx.HTTPError, KeyError, ValueError) as exc:
+            raise HTTPException(status_code=503, detail="Ortssuche nicht erreichbar, bitte Internet prüfen") from exc
+        if place is None:
+            raise HTTPException(status_code=404, detail=f"Ort „{name}“ nicht gefunden")
+        storage.set_setting("location", json.dumps(place))
+        weather.set_location(place["latitude"], place["longitude"], place["name"])
+        return place
 
     @app.get("/api/history")
     def history(metric: str = Query(...), hours: int = Query(24, ge=1, le=MAX_HOURS)) -> dict:

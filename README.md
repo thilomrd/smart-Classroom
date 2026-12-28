@@ -170,7 +170,7 @@ Alle Einstellungen stehen in der Datei `.env` (Vorlage: `.env.example`). Nach Ä
 | `SIMULATE` | `0` | `1` = ohne Sensoren testen (Zufallswerte) |
 | `GROUP_ID` | `01` | Gruppennummer, zweistellig – wird im MQTT-Topic verwendet |
 | `SAMPLE_INTERVAL_S` | `60` | Messintervall in Sekunden |
-| `RETENTION_DAYS` | `365` | Wie lange Rohdaten gespeichert bleiben |
+| `RETENTION_DAYS` | `365` | Wie lange Rohdaten gespeichert bleiben (mindestens 30 Tage, kleinere Werte werden angehoben) |
 | `DHT22_PIN` | `4` | GPIO-Nummer des DHT22 |
 | `BME280_ADDRESS` | `0x76` | I2C-Adresse des BME280 (manche Module: `0x77`) |
 | `TRAFFIC_LIGHT` | `1` | LED-Ampel aktiv (`0` = aus) |
@@ -179,13 +179,13 @@ Alle Einstellungen stehen in der Datei `.env` (Vorlage: `.env.example`). Nach Ä
 | `MQTT_PORT` | `1883` | Port des MQTT-Servers |
 | `MQTT_USER` / `MQTT_PASSWORD` | – | Zugangsdaten, falls der Server sie verlangt |
 | `MQTT_TOPIC_PREFIX` | `ETV2628` | Präfix der Topics (siehe [Offene Punkte](#offene-punkte)) |
-| `LATITUDE` / `LONGITUDE` | `52.52` / `13.41` | Standort für das Wetter (Standard: Berlin Mitte) |
+| `LATITUDE` / `LONGITUDE` | `52.52` / `13.41` | Standort für das Wetter (Standard: Berlin Mitte). Der Ort aus den Einstellungen im Dashboard hat Vorrang |
 | `WEATHER_REFRESH_S` | `600` | Wie oft Wetterdaten abgefragt werden |
 | `HTTP_PORT` | `8000` | Port des Dashboards |
 | `DB_PATH` | `data/smart_classroom.db` | Speicherort der Datenbank |
 
 **Grenzwerte für die Ampel** müssen nicht in der Datei stehen: Sie werden im Dashboard unter
-„Grenzwerte für die Ampel“ eingestellt und in der Datenbank gespeichert.
+„Einstellungen“ eingestellt und in der Datenbank gespeichert.
 
 ---
 
@@ -280,10 +280,28 @@ Die Ampel bewertet den Mittelwert der aktuellen Messungen (Temperatur und Luftfe
 | 🟡 Gelb | Zu kalt – Fenster schließen | Temperatur ≤ 18 °C bei unauffälliger Luftfeuchte |
 | 🔴 Rot | Jetzt lüften | Luftfeuchte ≥ 65 % oder Temperatur ≥ 28 °C |
 
-Das Dashboard zeigt dazu eine animierte Fensterszene: Bei Grün bleibt das Fenster zu, bei Gelb geht es einen Spalt auf,
-bei Rot öffnet es sich ganz und frische Luft strömt herein. Ist es zu kalt, schließt es sich.
-Der Blick nach draußen passt sich an Jahreszeit (Schneeflocken, Blüten, Sonne, Laub), Wetter und Tageszeit an.
-Unter `http://<pi-ip>:8000/?demo` lassen sich alle Kombinationen auswählen, ohne die LED-Ampel zu verändern.
+Das Dashboard zeigt dazu ein gerendertes Klassenzimmerfenster: Bei Grün bleibt es zu, bei Gelb geht ein Flügel einen
+Spalt auf, bei Rot öffnen sich beide Flügel. Ist es zu kalt, schließt es sich.
+Der Blick nach draußen stellt sich selbst ein:
+
+- **Wetter:** Regen, Schneefall, Nebel und Wolken kommen von Open-Meteo. Schnee liegt nur, wenn es schneit oder eine Schneedecke gemeldet wird.
+- **Jahreszeit:** nach dem Datum (Winter ab 1.12., Frühling ab 1.3., Sommer ab 1.6., Herbst ab 1.9.).
+- **Licht:** nach dem berechneten Sonnenstand am eingestellten Ort, mit Abendrot und Nacht.
+
+Unter `http://<pi-ip>:8000/?demo` lassen sich Wetterlagen und Uhrzeiten zum Zeigen auswählen, ohne die LED-Ampel zu verändern.
+
+### Tagesplan: lüften und heizen
+
+`planner.py` erstellt aus der Vorhersage, den Raumwerten und den Grenzwerten einen Plan (Seite „Wetter“):
+
+| Lage | Lüften | Heizen |
+|---|---|---|
+| Kühler Tag | in den mildesten, trockenen zwei Stunden (meist mittags) | ab der Stunde, in der es deutlich kälter wird |
+| Milder Tag, kalter Abend | mittags | ab der Stunde, in der es unter 15 °C fällt (Heizgrenze) |
+| Heißer Tag | in den kühlsten Stunden, danach abdunkeln | aus |
+
+Regen (ab 0,3 mm oder 60 % Wahrscheinlichkeit) und Wind (ab 45 km/h) verschieben die Lüftungszeit. Am Abend gilt der Plan für den nächsten Tag.
+Die Heizung wird nicht geschaltet, es ist nur eine Empfehlung.
 
 Die Grenzwerte lassen sich im Dashboard ändern. Das Programm prüft, dass gelb unter rot liegt.
 Die Begründung zeigt das Dashboard gleich mit an (z. B. „Luftfeuchte 68 % ≥ 65 % (Rot-Grenze)“).
@@ -331,11 +349,12 @@ smart-classroom/
 │   ├── analysis.py           Statistik, Trend, Lüftungslogik (reine Funktionen)
 │   ├── storage.py            SQLite-Speicher und Grenzwerte
 │   ├── mqtt_publisher.py     MQTT-Publikation
-│   ├── weather.py            Wetter von Open-Meteo
+│   ├── weather.py            Wetter und Vorhersage von Open-Meteo, Ortssuche
+│   ├── planner.py            Tagesplan: wann lüften, wann heizen
 │   ├── traffic_light.py      LED-Ampel
 │   ├── web.py                JSON-API
 │   └── static/               Dashboard: index.html, style.css, app.js, scene.js (Fensterszene),
-│                             vendor/ (Chart.js und Schriften, läuft ohne Internet)
+│                             scene/ (mit Blender gerenderte Bilder), vendor/ (Chart.js und Schriften, läuft ohne Internet)
 ├── tests/                    automatische Tests
 ├── deploy/smart-classroom.service   systemd-Dienst
 ├── scripts/
@@ -370,6 +389,6 @@ Diese Punkte sind in der Aufgabe noch offen oder widersprüchlich und sollten ge
 - **Topic-Präfix:** Die Vorgabe lautet `ETV2628/<ID>/<sensor>/<messwert>`, die Beispiele nennen jedoch `klasse/01/...`.
   Umgesetzt ist die Vorgabe `ETV2628`. Falls die Beispiele gelten, nur `MQTT_TOPIC_PREFIX=klasse` setzen.
 - **Gruppennummer:** `GROUP_ID` in `.env` eintragen.
-- **Standort für das Wetter:** `LATITUDE` und `LONGITUDE` auf den Schulstandort setzen.
+- **Standort für das Wetter:** im Dashboard unter „Einstellungen“ den Ort der Schule eintragen.
 - **Hardware nicht getestet:** Die Sensor- und GPIO-Anbindung ist ohne echten Pi nicht ausprobiert, nur die Logik und die Web-API.
   Beim ersten Start am Pi zuerst `uv run smart-classroom` im Vordergrund nutzen und die Log-Ausgaben prüfen.

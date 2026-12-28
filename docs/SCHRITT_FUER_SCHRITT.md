@@ -206,7 +206,7 @@ Die Ampel zeigt im Dashboard grün, gelb oder rot.
 Im Terminal erscheinen regelmäßig Log-Zeilen.
 Mit Strg+C beenden.
 Schritt 19: Grenzwerte testen
-Im Dashboard unter „Grenzwerte für die Ampel“ die Luftfeuchte-Grenze für gelb vorübergehend auf einen Wert unter der aktuellen Luftfeuchte setzen, z. B. 30 %.
+Im Dashboard unter „Einstellungen“ die Luftfeuchte-Grenze für gelb vorübergehend auf einen Wert unter der aktuellen Luftfeuchte setzen, z. B. 30 %.
 Prüfung:
 Die Empfehlung wird gelb oder rot.
 Die LED-Ampel am Pi wechselt. Die Ampel wird nach der nächsten Messung (ca. 1 Minute) aktualisiert.

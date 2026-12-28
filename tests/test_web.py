@@ -56,3 +56,24 @@ def test_dashboard_files_are_served(tmp_path):
     client, _ = make_client(tmp_path)
     for name in ("style.css", "app.js", "scene.js", "vendor/chart.umd.js"):
         assert client.get(f"/static/{name}").status_code == 200
+
+
+def test_forecast_and_location(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta
+
+    from smart_classroom import web
+    from smart_classroom.planner import Hour
+
+    base = datetime.now().replace(minute=0, second=0, microsecond=0)
+    data = {"utc_offset": 0, "current": {}, "days": [], "hours": [Hour(base + timedelta(hours=i - 3), 5, 80) for i in range(60)]}
+    monkeypatch.setattr(WeatherClient, "_fetch", lambda self: data)
+    client, storage = make_client(tmp_path)
+    body = client.get("/api/forecast").json()
+    assert len(body["hours"]) == 24 and body["plan"]["ventilation"]["title"]
+
+    monkeypatch.setattr(web, "find_place", lambda name: {"name": "Köln", "latitude": 50.9, "longitude": 6.9})
+    assert client.put("/api/location", json={"name": "Köln"}).json()["name"] == "Köln"
+    assert client.get("/api/latest").json()["location"]["name"] == "Köln"
+    assert "50.9" in storage.get_setting("location")
+    monkeypatch.setattr(web, "find_place", lambda name: None)
+    assert client.put("/api/location", json={"name": "Xyzzy"}).status_code == 404

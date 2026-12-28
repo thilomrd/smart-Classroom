@@ -68,7 +68,7 @@ def load_settings() -> Settings:
         longitude=float(_env("LONGITUDE", "13.41") or 13.41),
         weather_refresh_s=int(_env("WEATHER_REFRESH_S", "600") or 600),
         db_path=Path(_env("DB_PATH", "data/smart_classroom.db") or "data/smart_classroom.db"),
-        retention_days=int(_env("RETENTION_DAYS", "365") or 365),
+        retention_days=max(30, int(_env("RETENTION_DAYS", "365") or 365)),  # nie unter 30 Tage
         http_host=_env("HTTP_HOST", "0.0.0.0") or "0.0.0.0",
         http_port=int(_env("HTTP_PORT", "8000") or 8000),
     )

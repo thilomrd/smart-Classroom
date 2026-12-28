@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import threading
 
@@ -46,6 +47,10 @@ def main() -> None:
     traffic = TrafficLight(traffic_pins)
 
     weather = WeatherClient(settings.latitude, settings.longitude, settings.weather_refresh_s)
+    saved_place = storage.get_setting("location")  # im Dashboard gewählter Ort hat Vorrang vor der .env
+    if saved_place:
+        place = json.loads(saved_place)
+        weather.set_location(place["latitude"], place["longitude"], place["name"])
     collector = Collector(
         sensors=sensors,
         storage=storage,
