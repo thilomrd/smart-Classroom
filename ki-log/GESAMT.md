@@ -3,7 +3,7 @@
 Automatisch erzeugt, nicht von Hand bearbeiten.
 
 **Beteiligt:** thilomrd
-**Einträge:** 18
+**Einträge:** 24
 
 ## 2026-12-28 12:53 | thilomrd | Pinbelegung DHT22
 
@@ -236,5 +236,83 @@ Automatisch erzeugt, nicht von Hand bearbeiten.
 **Antwort (Zusammenfassung):** Dieses Log angelegt, mit einer Datei je Person und Tag, dazu ein Skript zum Zusammenführen und `CLAUDE.md` mit der Log-Regel. Erklärt, was mit dem Nachweis am Pi gemeint ist.
 
 **Ergebnis:** Ordner `ki-log/`, `scripts/ki_log_zusammenfuehren.py`, `CLAUDE.md`.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:09 | thilomrd | Projekteinrichtung vorschlagen
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> Ich habe einen Chat als ersten Thread in dieses neue Projekt verschoben. Lies diesen Thread und schlag dann eine Projekteinrichtung vor: knappe, daraus abgeleitete Projektanweisungen und eine geplante Aufgabe nur dann, wenn der Thread etwas zeigt, das ich wiederholt mache. Zeig mir den Vorschlag, bevor du etwas änderst.
+
+**Antwort (Zusammenfassung):** Projekteinrichtung vorgeschlagen, noch nichts geändert.
+
+**Ergebnis:** Vorschlag, keine Änderung am Code.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:11 | thilomrd | Aufgabenstellung übergeben
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> [Word-Datei mit der Aufgabenstellung, ohne Text]
+
+**Antwort (Zusammenfassung):** Aufgabenstellung gelesen und Vorschlag ergänzt. Hinweis auf das widersprüchliche MQTT-Schema: `ETV2628/…` in der Vorgabe, `klasse/01/…` in den Beispielen.
+
+**Ergebnis:** MQTT-Schema muss mit der Lehrkraft geklärt werden, keine Änderung am Code.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:12 | thilomrd | Vorschau erneut senden
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> bitte gebe mir die html nochmal
+
+**Antwort (Zusammenfassung):** `dashboard-vorschau.html` erneut geschickt.
+
+**Ergebnis:** Keine Änderung am Code.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:13 | thilomrd | Außentemperatur beim Lüften
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> hast du die Außentemparatur beim Lüften mit beachtet ?
+
+**Antwort (Zusammenfassung):** Der Tagesplan nutzt die Außentemperatur, Ampel und „Jetzt lüften“ dagegen nur die Raumwerte. Einbau im Dashboard angeboten.
+
+**Ergebnis:** Umsetzung im nächsten Eintrag.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:14 | thilomrd | Außenwerte einbauen
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> ja baue es mit ein
+
+**Antwort (Zusammenfassung):** Das Dashboard warnt bei Gelb oder Rot, wenn es draußen nicht kühler oder nicht trockener ist (absolute Feuchte), und passt die Lüftungsdauer an. Die LED-Ampel folgt weiter nur den Grenzwerten, ohne Internet gelten nur die Raumwerte.
+
+**Ergebnis:** Commit `02d5da4` mit Tests, auf dem Pi noch nicht geprüft.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:14 | thilomrd | Stand von KI-Log und GitHub
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> hast du das KI log erstellt und alles für Github aktualisiert
+
+**Antwort (Zusammenfassung):** Stand genannt. Das Log endete beim Eintrag von 16:08 Uhr, die Einträge ab 16:09 Uhr wurden danach nachgetragen.
+
+**Ergebnis:** `ki-log/` ergänzt.
 
 **Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
