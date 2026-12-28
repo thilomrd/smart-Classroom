@@ -3,7 +3,7 @@
 Automatisch erzeugt, nicht von Hand bearbeiten.
 
 **Beteiligt:** thilomrd
-**Einträge:** 42
+**Einträge:** 43
 
 ## 2026-12-28 12:53 | thilomrd | Pinbelegung DHT22
 
@@ -548,5 +548,18 @@ Automatisch erzeugt, nicht von Hand bearbeiten.
 **Antwort (Zusammenfassung):** Standard-Grenzwerte beibehalten und das Ortsfeld leer lassen, weil die Schule schon fest eingetragen ist. Die Ortssuche fand 90489 nicht, obwohl das Feld Postleitzahlen anbietet.
 
 **Ergebnis:** Keine Änderung am Code. Korrektur der Ortssuche angeboten, noch nicht beauftragt.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 17:17 | thilomrd | Offene Punkte
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> was sollte ich jetzt noch
+
+**Antwort (Zusammenfassung):** Offen sind Fotos und Screenshots, „Eigene Bewertung“ im KI-Log, die KI-Chats des Partners, die MQTT-Fragen an die Lehrkraft, ein Test im Schul-WLAN und das Üben der Präsentation.
+
+**Ergebnis:** Keine Änderung am Code. Korrektur der Repo-Adresse in der README und der Postleitzahl-Suche angeboten, noch nicht beauftragt.
 
 **Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
