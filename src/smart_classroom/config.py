@@ -13,6 +13,7 @@ load_dotenv()
 
 # Standort: Rudolf-Diesel-Fachschule Nürnberg, Äußere Bayreuther Straße 8, 90491 Nürnberg
 SCHOOL = (49.4655, 11.0973)
+ALTITUDE_M = 315.0  # Näherung für 90489 Nürnberg, Meter über dem Meeresspiegel
 SCHOOL_NAME = "Rudolf-Diesel-Fachschule Nürnberg"
 OLD_DEFAULT = (52.52, 13.41)  # früherer Platzhalter (Berlin) in alten .env-Dateien
 
@@ -51,6 +52,7 @@ class Settings:
     latitude: float
     longitude: float
     place_name: str
+    altitude_m: float
     weather_refresh_s: int
     db_path: Path
     retention_days: int
@@ -79,6 +81,7 @@ def load_settings() -> Settings:
         },
         latitude=latitude,
         longitude=longitude,
+        altitude_m=float(_env("SENSOR_ALTITUDE_M", None) or ALTITUDE_M),
         place_name=SCHOOL_NAME if (latitude, longitude) == SCHOOL else "",
         weather_refresh_s=int(_env("WEATHER_REFRESH_S", "600") or 600),
         db_path=Path(_env("DB_PATH", "data/smart_classroom.db") or "data/smart_classroom.db"),

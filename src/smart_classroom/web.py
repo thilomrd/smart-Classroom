@@ -13,7 +13,7 @@ from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .analysis import Thresholds, describe, downsample, share_above, trend_per_hour
+from .analysis import Thresholds, describe, downsample, sea_level_pressure, share_above, trend_per_hour
 from .collector import SharedState
 from .models import METRICS
 from .planner import make_plan
@@ -34,10 +34,14 @@ def _since(hours: int) -> int:
 
 
 def create_app(
-    storage: Storage, state: SharedState, weather: WeatherClient, group_id: str = ""
+    storage: Storage, state: SharedState, weather: WeatherClient, group_id: str = "", altitude_m: float = 0.0
 ) -> FastAPI:
     app = FastAPI(title="Smart Classroom", version="0.1.0")
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    def display(metric: str, value: float) -> float:
+        """Luftdruck wird auf Meereshöhe angezeigt; Datenbank und MQTT behalten den Rohwert."""
+        return round(sea_level_pressure(value, altitude_m), 1) if metric == "luftdruck" else value
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
@@ -50,6 +54,10 @@ def create_app(
     @app.get("/api/latest")
     def latest() -> dict:
         snapshot = state.snapshot()
+        for reading in snapshot["readings"]:
+            reading["raw"] = reading["value"]
+            reading["value"] = display(reading["metric"], reading["value"])
+        snapshot["altitude_m"] = altitude_m
         snapshot["weather"] = weather.current()
         snapshot["group"] = group_id
         snapshot["location"] = weather.location()
@@ -115,7 +123,7 @@ def create_app(
     @app.get("/api/history")
     def history(metric: str = Query(...), hours: int = Query(24, ge=1, le=MAX_HOURS)) -> dict:
         _check_metric(metric)
-        points = storage.series(metric, _since(hours))
+        points = [(ts, s, display(metric, v)) for ts, s, v in storage.series(metric, _since(hours))]
         if hours > 48:
             data = downsample(points, bucket_s=3600)
             resolution = "stündlich gemittelt"
@@ -132,7 +140,7 @@ def create_app(
 
         by_sensor: dict[str, list[tuple[int, float]]] = {}
         for ts, sensor, value in storage.series(metric, _since(hours)):
-            by_sensor.setdefault(sensor, []).append((ts, value))
+            by_sensor.setdefault(sensor, []).append((ts, display(metric, value)))
 
         result: dict[str, dict] = {}
         for sensor, pts in by_sensor.items():

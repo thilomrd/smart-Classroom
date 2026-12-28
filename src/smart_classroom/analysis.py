@@ -48,6 +48,11 @@ class Recommendation:
     action: Action = "unknown"
 
 
+def sea_level_pressure(pressure: float, altitude_m: float) -> float:
+    """Rechnet den gemessenen Luftdruck (hPa) auf Meereshöhe um (Standardatmosphäre)."""
+    return pressure / (1 - altitude_m / 44330) ** 5.255
+
+
 def describe(values: Sequence[float]) -> Stats | None:
     """Deskriptive Statistik einer Messreihe."""
     if not values:

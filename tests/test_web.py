@@ -77,3 +77,20 @@ def test_forecast_and_location(tmp_path, monkeypatch):
     assert "50.9" in storage.get_setting("location")
     monkeypatch.setattr(web, "find_place", lambda name: None)
     assert client.put("/api/location", json={"name": "Xyzzy"}).status_code == 404
+
+
+def test_pressure_is_shown_at_sea_level_but_stored_raw(tmp_path, monkeypatch):
+    import time
+
+    from smart_classroom.analysis import Recommendation
+
+    monkeypatch.setattr(WeatherClient, "current", lambda self: None)
+    storage, state, now = Storage(tmp_path / "p.db"), SharedState(), int(time.time())
+    reading = Reading("bme280", "luftdruck", 977.7, ts=now)
+    storage.insert([reading])
+    state.update([reading], Recommendation("green", "ok", [], None, None))
+    client = TestClient(create_app(storage, state, WeatherClient(49.5, 11.1), "02", 315))
+    shown = client.get("/api/latest").json()["readings"][0]
+    assert shown["raw"] == 977.7 and shown["value"] == 1015.0
+    assert client.get("/api/history", params={"metric": "luftdruck", "hours": 1}).json()["points"][0]["value"] == 1015.0
+    assert storage.series("luftdruck", now - 10)[0][2] == 977.7

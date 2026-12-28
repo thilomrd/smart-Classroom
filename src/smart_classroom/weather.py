@@ -16,7 +16,7 @@ log = logging.getLogger(__name__)
 URL = "https://api.open-meteo.com/v1/forecast"
 CURRENT_VARS = (
     "temperature_2m,relative_humidity_2m,apparent_temperature,"
-    "precipitation,weather_code,wind_speed_10m,is_day,snow_depth"
+    "precipitation,weather_code,wind_speed_10m,is_day,snow_depth,pressure_msl"
 )
 HOURLY_VARS = (
     "temperature_2m,relative_humidity_2m,precipitation_probability,"
@@ -161,6 +161,7 @@ def parse_forecast(raw: dict) -> dict:
             "weather_code": code,
             "is_day": current.get("is_day"),
             "snow_depth": current.get("snow_depth"),
+            "pressure_msl": current.get("pressure_msl"),
             "description": WMO_TEXT.get(code, "Unbekannt"),
             "source": "Open-Meteo",
         },

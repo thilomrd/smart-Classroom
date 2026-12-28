@@ -133,7 +133,10 @@ function gauge(m, value) {
   return `<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" aria-hidden="true">${arcs}<path d="M${pt(n + Math.PI, 8)}L${pt(n, 29)}" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/><circle cx="${c}" cy="${c}" r="5.5" fill="var(--ink)"/></svg>`;
 }
 function verdict(m, v) {
-  if (m === "luftdruck") return "Nur vom BME280 gemessen, ohne Umrechnung auf Meereshöhe.";
+  if (m === "luftdruck") {
+    const raw = latest.readings.find((r) => r.metric === m)?.raw, msl = latest.weather?.pressure_msl;
+    return `Auf Meereshöhe umgerechnet (${de(latest.altitude_m, 0)} m). Gemessen: ${de(raw)} hPa.${msl ? ` Wetterdienst: ${de(msl)} hPa.` : ""}`;
+  }
   if (!limits) return "";
   if (m === "temperatur") return v >= limits.temp_red ? `Zu warm, rot ab ${de(limits.temp_red, 0)} °C.` : v >= limits.temp_yellow ? `Recht warm, rot ab ${de(limits.temp_red, 0)} °C.` : v <= limits.temp_min ? `Zu kalt, grün über ${de(limits.temp_min, 0)} °C.` : `Angenehm, gelb ab ${de(limits.temp_yellow, 0)} °C.`;
   return v >= limits.humidity_red ? `Zu feucht, rot ab ${de(limits.humidity_red, 0)} %.` : v >= limits.humidity_yellow ? `Recht feucht, rot ab ${de(limits.humidity_red, 0)} %.` : `Im grünen Bereich, gelb ab ${de(limits.humidity_yellow, 0)} %.`;

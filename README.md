@@ -180,6 +180,7 @@ Alle Einstellungen stehen in der Datei `.env` (Vorlage: `.env.example`). Nach Ä
 | `MQTT_USER` / `MQTT_PASSWORD` | – | Zugangsdaten, falls der Server sie verlangt |
 | `MQTT_TOPIC_PREFIX` | `ETV2628` | Präfix der Topics (siehe [Offene Punkte](#offene-punkte)) |
 | `LATITUDE` / `LONGITUDE` | `49.4655` / `11.0973` | Standort für Wetter und Sonnenstand (Standard: Rudolf-Diesel-Fachschule Nürnberg). Der Ort aus den Einstellungen im Dashboard hat Vorrang |
+| `SENSOR_ALTITUDE_M` | `315` | Höhe des Sensors in Metern (Näherung für 90489 Nürnberg), für die Umrechnung des Luftdrucks |
 | `WEATHER_REFRESH_S` | `600` | Wie oft Wetterdaten abgefragt werden |
 | `HTTP_PORT` | `8000` | Port des Dashboards |
 | `DB_PATH` | `data/smart_classroom.db` | Speicherort der Datenbank |
@@ -305,6 +306,16 @@ Die Grenzwerte lassen sich im Dashboard ändern. Das Programm prüft, dass gelb 
 Die Begründung zeigt das Dashboard gleich mit an (z. B. „Luftfeuchte 68 % ≥ 65 % (Rot-Grenze)“).
 
 ---
+
+## Luftdruck auf Meereshöhe
+
+Der BME280 misst den Druck am Standort. Wetterdienste geben ihn auf Meereshöhe umgerechnet an, damit Orte vergleichbar sind.
+Das Dashboard rechnet deshalb um (Standardatmosphäre, `h` = `SENSOR_ALTITUDE_M`):
+
+$$p_0 = \frac{p}{\left(1 - \frac{h}{44330}\right)^{5{,}255}}$$
+
+Beispiel: 977,7 hPa gemessen in 315 m Höhe ergeben rund 1015 hPa. In der Datenbank und per MQTT bleibt der Rohwert erhalten.
+Weicht der Wert dauerhaft vom angezeigten Wert des Wetterdienstes ab, die Höhe anpassen: 10 m entsprechen etwa 1,2 hPa.
 
 ## Speicherung und Recherche
 

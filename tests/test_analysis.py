@@ -88,3 +88,10 @@ def test_too_cold_does_not_recommend_ventilation():
 )
 def test_action_selects_animation(temperature, humidity, action):
     assert recommend_ventilation(temperature, humidity, Thresholds()).action == action
+
+
+def test_sea_level_pressure():
+    from smart_classroom.analysis import sea_level_pressure
+
+    assert sea_level_pressure(1000.0, 0) == 1000.0
+    assert sea_level_pressure(977.7, 315) == pytest.approx(1015.0, abs=0.1)
