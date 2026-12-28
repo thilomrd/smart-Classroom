@@ -13,7 +13,7 @@ log = logging.getLogger(__name__)
 URL = "https://api.open-meteo.com/v1/forecast"
 CURRENT_VARS = (
     "temperature_2m,relative_humidity_2m,apparent_temperature,"
-    "precipitation,weather_code,wind_speed_10m"
+    "precipitation,weather_code,wind_speed_10m,is_day"
 )
 
 # WMO-Wettercodes (Auszug) als deutscher Text
@@ -90,6 +90,7 @@ class WeatherClient:
             "precipitation": current["precipitation"],
             "wind_speed": current["wind_speed_10m"],
             "weather_code": code,
+            "is_day": current.get("is_day"),
             "description": WMO_TEXT.get(code, "Unbekannt"),
             "source": "Open-Meteo",
         }

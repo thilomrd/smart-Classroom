@@ -281,8 +281,9 @@ Die Ampel bewertet den Mittelwert der aktuellen Messungen (Temperatur und Luftfe
 | 🔴 Rot | Jetzt lüften | Luftfeuchte ≥ 65 % oder Temperatur ≥ 28 °C |
 
 Das Dashboard zeigt dazu eine animierte Fensterszene: Bei Grün bleibt das Fenster zu, bei Gelb geht es einen Spalt auf,
-bei Rot öffnet es sich ganz und frische Luft strömt herein. Ist es zu kalt, schließt es sich bei Schneefall.
-Alle Animationen lassen sich unter `http://<pi-ip>:8000/?demo` per Knopfdruck ansehen, ohne die LED-Ampel zu verändern.
+bei Rot öffnet es sich ganz und frische Luft strömt herein. Ist es zu kalt, schließt es sich.
+Der Blick nach draußen passt sich an Jahreszeit (Schneeflocken, Blüten, Sonne, Laub), Wetter und Tageszeit an.
+Unter `http://<pi-ip>:8000/?demo` lassen sich alle Kombinationen auswählen, ohne die LED-Ampel zu verändern.
 
 Die Grenzwerte lassen sich im Dashboard ändern. Das Programm prüft, dass gelb unter rot liegt.
 Die Begründung zeigt das Dashboard gleich mit an (z. B. „Luftfeuchte 68 % ≥ 65 % (Rot-Grenze)“).
@@ -333,7 +334,8 @@ smart-classroom/
 │   ├── weather.py            Wetter von Open-Meteo
 │   ├── traffic_light.py      LED-Ampel
 │   ├── web.py                JSON-API
-│   └── static/index.html     Dashboard
+│   └── static/               Dashboard: index.html, style.css, app.js, scene.js (Fensterszene),
+│                             vendor/ (Chart.js und Schriften, läuft ohne Internet)
 ├── tests/                    automatische Tests
 ├── deploy/smart-classroom.service   systemd-Dienst
 ├── scripts/

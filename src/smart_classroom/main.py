@@ -60,7 +60,7 @@ def main() -> None:
     worker = threading.Thread(target=collector.run_forever, args=(stop,), name="collector", daemon=True)
     worker.start()
 
-    app = create_app(storage, state, weather)
+    app = create_app(storage, state, weather, settings.group_id)
     log.info("Dashboard läuft auf http://%s:%d", settings.http_host, settings.http_port)
     try:
         uvicorn.run(app, host=settings.http_host, port=settings.http_port, log_level="info")

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from .analysis import Thresholds, describe, downsample, share_above, trend_per_hour
 from .collector import SharedState
@@ -28,8 +29,11 @@ def _since(hours: int) -> int:
     return int(time.time()) - hours * 3600
 
 
-def create_app(storage: Storage, state: SharedState, weather: WeatherClient) -> FastAPI:
+def create_app(
+    storage: Storage, state: SharedState, weather: WeatherClient, group_id: str = ""
+) -> FastAPI:
     app = FastAPI(title="Smart Classroom", version="0.1.0")
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
@@ -43,6 +47,7 @@ def create_app(storage: Storage, state: SharedState, weather: WeatherClient) -> 
     def latest() -> dict:
         snapshot = state.snapshot()
         snapshot["weather"] = weather.current()
+        snapshot["group"] = group_id
         return snapshot
 
     @app.get("/api/weather")

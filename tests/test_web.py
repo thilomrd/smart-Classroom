@@ -50,3 +50,9 @@ def test_thresholds_get_put_and_validation(tmp_path):
     bad = client.put("/api/thresholds", json={"humidity_yellow": 70, "humidity_red": 60, "temp_min": 18,
                                               "temp_yellow": 25, "temp_red": 28})
     assert bad.status_code == 422
+
+
+def test_dashboard_files_are_served(tmp_path):
+    client, _ = make_client(tmp_path)
+    for name in ("style.css", "app.js", "scene.js", "vendor/chart.umd.js"):
+        assert client.get(f"/static/{name}").status_code == 200
