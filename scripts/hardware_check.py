@@ -21,18 +21,18 @@ def check_dht22(pin: int) -> bool:
         print(f"[FEHLER] Initialisierung: {exc}")
         return False
     try:
-        # Der DHT22 liefert bei Lesefehlern oft erst beim zweiten oder dritten Versuch Werte.
+        # Jeder Durchgang liest selbst schon bis zu drei Mal.
         for attempt in range(1, 6):
             try:
                 readings = sensor.read()
             except SensorError as exc:
-                print(f"[WARTEN] Versuch {attempt}: {exc}")
+                print(f"[WARTEN] Durchgang {attempt}: {exc}")
                 time.sleep(2)
                 continue
             for r in readings:
                 print(f"[OK] {r.metric}: {r.value:.1f}")
             return True
-        print("[FEHLER] Keine Werte nach 5 Versuchen – Verkabelung und Pull-up prüfen")
+        print("[FEHLER] Keine Werte nach 5 Durchgängen – Verkabelung und Pull-up prüfen")
         return False
     finally:
         sensor.close()

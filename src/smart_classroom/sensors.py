@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 import random
+import subprocess
+import time
 from typing import Protocol
 
 from .config import Settings
@@ -24,27 +26,63 @@ class Sensor(Protocol):
     def close(self) -> None: ...
 
 
+def enable_internal_pullup(pin: int) -> bool:
+    """Aktiviert den internen Pull-up eines GPIO-Pins (gilt bis zum Neustart).
+
+    Neuere Systeme bringen `pinctrl` mit, ältere `raspi-gpio`.
+    """
+    problem: Exception | None = None
+    for tool in ("pinctrl", "raspi-gpio"):
+        try:
+            subprocess.run([tool, "set", str(pin), "pu"], check=True, capture_output=True, text=True, timeout=5)
+            return True
+        except (OSError, subprocess.SubprocessError) as exc:
+            problem = exc
+    log.warning("Interner Pull-up für GPIO %d nicht gesetzt: %s", pin, problem)
+    return False
+
+
 class DHT22Sensor:
     """DHT22 (AM2302) an einem GPIO-Pin, Bibliothek: adafruit-circuitpython-dht."""
 
     name = "dht22"
 
-    def __init__(self, pin: int) -> None:
+    def __init__(
+        self,
+        pin: int,
+        retries: int = 3,
+        retry_delay_s: float = 2.0,
+        internal_pullup: bool = True,
+    ) -> None:
         import adafruit_dht  # Import erst hier, damit der Simulator ohne Pi läuft
         import board
 
+        self._retries = retries
+        self._retry_delay_s = retry_delay_s
+        if internal_pullup:
+            enable_internal_pullup(pin)
         self._dev = adafruit_dht.DHT22(getattr(board, f"D{pin}"), use_pulseio=False)
 
     def read(self) -> list[Reading]:
-        try:
-            temperature = self._dev.temperature
-            humidity = self._dev.humidity
-        except RuntimeError as exc:  # DHT-Lesefehler sind normal, nächste Runde klappt meist
-            raise SensorError(f"DHT22 Lesefehler: {exc}") from exc
-        return [
-            Reading(self.name, "temperatur", float(temperature)),
-            Reading(self.name, "luftfeuchte", float(humidity)),
-        ]
+        """Liest bis zu `retries` Mal. Der DHT22 scheitert oft nur einmal kurz."""
+        last_error: RuntimeError | None = None
+        for attempt in range(1, self._retries + 1):
+            try:
+                temperature = self._dev.temperature
+                humidity = self._dev.humidity
+            except RuntimeError as exc:
+                last_error = exc
+                log.debug("DHT22 Versuch %d/%d fehlgeschlagen: %s", attempt, self._retries, exc)
+                if attempt < self._retries:
+                    time.sleep(self._retry_delay_s)
+                continue
+            return [
+                Reading(self.name, "temperatur", float(temperature)),
+                Reading(self.name, "luftfeuchte", float(humidity)),
+            ]
+        raise SensorError(
+            f"DHT22 ohne Antwort nach {self._retries} Versuchen: {last_error}"
+        ) from last_error
 
     def close(self) -> None:
         self._dev.exit()

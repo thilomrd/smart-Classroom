@@ -386,7 +386,7 @@ smart-classroom/
 |---|---|
 | Dashboard nicht erreichbar | `systemctl status smart-classroom`; IP mit `hostname -I` ermitteln; Port 8000 |
 | „DHT22 konnte nicht initialisiert werden“ | Verkabelung (DATA an GPIO 4, Pin 7); Pull-up-Widerstand; `uv sync --extra hardware` ausgeführt? |
-| DHT22 liefert immer wieder „Lesefehler“ | Normal bei gelegentlichen Ausfällen. Häufig: zu lange Kabel, fehlender Pull-up, zu schwache Stromversorgung |
+| DHT22 „ohne Antwort nach 3 Versuchen“ | Einzelne Lesefehler fängt das Programm selbst ab. Häufig: zu lange Kabel, fehlender Pull-up, zu schwache Stromversorgung |
 | „BME280 konnte nicht initialisiert werden“ | I2C aktiv (`sudo raspi-config nonint do_i2c 0`)? `sudo i2cdetect -y 1` zeigt `76` oder `77`? Adresse in `.env` anpassen |
 | Keine MQTT-Nachrichten | `MQTT_HOST` gesetzt? Log prüfen: `journalctl -u smart-classroom -n 50` |
 | Ampel leuchtet nicht | LED-Polung (langes Bein = Plus, zum GPIO-Pin), Vorwiderstand, Pins in `.env` |

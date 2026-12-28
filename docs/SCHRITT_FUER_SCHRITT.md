@@ -84,7 +84,10 @@ sudo apt update
 sudo apt full-upgrade -y
 sudo apt install -y git swig build-essential liblgpio-dev sqlite3 mosquitto-clients
 ```
-Das dauert einige Minuten. Am Ende kann der Pi einen Neustart verlangen. Dann:
+Das dauert einige Minuten. Die Pakete `swig`, `build-essential` und `liblgpio-dev` braucht der Build von `lgpio` in Schritt 16. Ohne sie bricht die Installation ab.
+Hinweis zu libgpiod: Die Bibliothek heißt je nach Systemversion `libgpiod2` oder `libgpiod3`. Falls ihr sie braucht, sucht zuerst mit `apt-cache search libgpiod` den passenden Namen und installiert ihn.
+Das Python-Paket `gpiod` installiert Schritt 16 automatisch.
+Am Ende kann der Pi einen Neustart verlangen. Dann:
 ```bash
 sudo reboot
 ```
@@ -147,6 +150,7 @@ Strom für Sensoren immer 3,3 V (Pin 1 oder 17), nie 5 V.
 Die Widerstände kommen zwischen den GPIO-Pin und das lange Bein der LED.
 Das kurze Bein der LEDs geht über die gemeinsame Masse an Pin 14.
 Beim DHT22 prüft, ob auf dem Modul ein Pull-up-Widerstand aufgelötet ist (kleiner Widerstand zwischen DATA und VCC). Falls nicht: 4,7–10 kΩ zwischen DATA und VCC einsetzen.
+Bei sehr kurzen Kabeln (unter 20 cm) geht es oft auch ohne externen Widerstand. Das Programm schaltet dafür beim Start den internen Pull-up des Pi ein. Von Hand geht das mit `pinctrl set 4 pu` (ältere Systeme: `raspi-gpio set 4 pu`). Er ist schwach und ersetzt bei längeren Kabeln keinen externen Widerstand.
 Beim BME280 die Beschriftung auf dem Modul beachten (VCC, GND, SCL, SDA, ggf. CSB und SDO). CSB muss mit VCC verbunden sein, damit das Modul im I2C-Modus läuft. Bei Modulen mit eingebauten Pull-ups ist nichts weiter nötig.
 Prüfung: Jedes Kabel einmal nachzählen. Der Pi ist noch ausgeschaltet.
 Schritt 14: Pi wieder starten und prüfen
@@ -175,13 +179,17 @@ Zeile	Wert
 `BME280_ADDRESS=`	aus Schritt 14 (`0x76` oder `0x77`)
 `MQTT_HOST=`	leer lassen, bis die Adresse bekannt ist
 `LATITUDE=` und `LONGITUDE=`	bereits auf die Rudolf-Diesel-Fachschule Nürnberg eingestellt
+Wichtig: Kommentare nur in eigenen Zeilen schreiben, nie hinter einem Wert. Sonst startet der Dienst nicht, weil systemd den Kommentar als Teil des Wertes liest.
 Speichern mit Strg+O, Enter, dann beenden mit Strg+X.
 Prüfung: `cat .env` zeigt die geänderten Werte (ausnahmsweise dieses `cat` verwenden, ist nur eine Kontrolle).
 Schritt 16: Abhängigkeiten installieren
 ```bash
+cd ~/smart-classroom
 uv sync --extra hardware
 ```
-Beim ersten Mal dauert das einige Minuten. Am Ende steht keine Fehlermeldung.
+Beim ersten Mal dauert das einige Minuten. Dabei wird `lgpio` aus dem Quellcode gebaut, die Ausgabe zeigt `Built lgpio`. Am Ende darf keine Fehlermeldung stehen.
+Falls der Build fehlschlägt: Prüft, ob Schritt 7 vollständig lief (`swig`, `build-essential`, `liblgpio-dev`), und wiederholt dann `uv sync --extra hardware`.
+Das Paket `gpiod` ist in der `pyproject.toml` eingetragen und kommt damit automatisch mit. Ihr müsst es nicht von Hand installieren.
 Schritt 17: Hardware-Check
 Dieser Check prüft jeden Sensor und jede LED einzeln:
 ```bash
@@ -192,7 +200,7 @@ DHT22: Werte für Temperatur und Luftfeuchte. Mehrere „[WARTEN]“-Zeilen sind
 BME280: Werte für Temperatur, Luftfeuchte und Luftdruck.
 LED-Ampel: Grün, dann gelb, dann rot leuchten nacheinander je 1,5 Sekunden.
 Am Ende: ALLES OK.
-Falls ein Test fehlschlägt, die Fehlersuche in Teil H nutzen und den Check danach wiederholen.
+Falls ein Test fehlschlägt, die Fehlersuche in Teil K nutzen und den Check danach wiederholen.
 Schritt 18: Testlauf mit Dashboard
 ```bash
 uv run smart-classroom
@@ -267,8 +275,12 @@ Symptom	Erste Maßnahme
 SSH geht nicht	Pi im selben WLAN? Mit IP statt `.local` versuchen
 Pi startet nicht	Netzteil wechseln (5 V / 3 A), SD-Karte prüfen
 `i2cdetect` zeigt nichts	I2C-Schritt 8 wiederholen, SDA und SCL vertauscht?
-DHT22 nur „Lesefehler“	Pull-up-Widerstand, Kabellänge, Pin 7 prüfen
+DHT22 „sensor not found“	Kein Signal am Pi: Kabel an Pin 7 (DATA), Pin 1 (VCC) und Pin 9 (GND) prüfen, sitzen alle fest?
+DHT22 „ohne Antwort nach 3 Versuchen“	Pull-up-Widerstand, Kabellänge, Pin 7 prüfen
+`lgpio` lässt sich nicht bauen	`swig`, `build-essential` und `liblgpio-dev` installieren, dann `uv sync --extra hardware` wiederholen
+„gpiod … not found“	`uv sync --extra hardware` erneut ausführen
 LED leuchtet nicht	Polung (langes Bein zum Widerstand, Pin prüfen), Pin 14 als Masse
+Dienst startet nicht, Log zeigt `ValueError`	In `.env` Kommentare hinter Werten entfernen (nur in eigenen Zeilen erlaubt)
 Dashboard zeigt keine Werte	`journalctl -u smart-classroom -n 50` lesen
 Wetter nicht verfügbar	Internetzugang des Pi prüfen
 Niemals bei eingeschaltetem Pi Kabel umstecken. Immer erst herunterfahren und Strom trennen.

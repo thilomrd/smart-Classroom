@@ -1,0 +1,4 @@
+sudo systemctl stop smart-classroom     # stoppen
+sudo systemctl start smart-classroom    # starten
+systemctl status smart-classroom        # Status
+journalctl -u smart-classroom -f        # Live-Log, mit Strg+C beenden
