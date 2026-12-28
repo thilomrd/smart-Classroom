@@ -3,7 +3,7 @@
 Automatisch erzeugt, nicht von Hand bearbeiten.
 
 **Beteiligt:** thilomrd
-**Einträge:** 24
+**Einträge:** 25
 
 ## 2026-12-28 12:53 | thilomrd | Pinbelegung DHT22
 
@@ -314,5 +314,18 @@ Automatisch erzeugt, nicht von Hand bearbeiten.
 **Antwort (Zusammenfassung):** Stand genannt. Das Log endete beim Eintrag von 16:08 Uhr, die Einträge ab 16:09 Uhr wurden danach nachgetragen.
 
 **Ergebnis:** `ki-log/` ergänzt.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:20 | thilomrd | Vergleich mit dem Repo von Nebelatomic
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> bitte vergleiche meine dateien mit denen von Nebelatomic auf Github und nenne mir die dinge welche bei uns verschieden sind
+
+**Antwort (Zusammenfassung):** `thilomrd/smart-Classroom` (18864c3) mit `Nebelatomic/smart-classroom` (b6f4a05) verglichen, gemeinsamer Stand ist 12ae219. Nur bei Nebelatomic: bis zu drei Leseversuche und interner Pull-up für den DHT22, `tests/test_sensors.py`, SSH-Befehlsdatei, ausführlichere Anleitung zur Fehlersuche. Nur bei thilomrd: neues Dashboard, Wetterseite mit Tagesplan, Außenluft-Hinweis, Schulstandort, Luftdruck auf Meereshöhe, KI-Log.
+
+**Ergebnis:** Keine Änderung am Code. Zusammenführen angeboten, noch nicht beauftragt.
 
 **Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
