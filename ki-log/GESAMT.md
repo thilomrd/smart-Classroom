@@ -3,7 +3,7 @@
 Automatisch erzeugt, nicht von Hand bearbeiten.
 
 **Beteiligt:** thilomrd
-**Einträge:** 25
+**Einträge:** 26
 
 ## 2026-12-28 12:53 | thilomrd | Pinbelegung DHT22
 
@@ -327,5 +327,18 @@ Automatisch erzeugt, nicht von Hand bearbeiten.
 **Antwort (Zusammenfassung):** `thilomrd/smart-Classroom` (18864c3) mit `Nebelatomic/smart-classroom` (b6f4a05) verglichen, gemeinsamer Stand ist 12ae219. Nur bei Nebelatomic: bis zu drei Leseversuche und interner Pull-up für den DHT22, `tests/test_sensors.py`, SSH-Befehlsdatei, ausführlichere Anleitung zur Fehlersuche. Nur bei thilomrd: neues Dashboard, Wetterseite mit Tagesplan, Außenluft-Hinweis, Schulstandort, Luftdruck auf Meereshöhe, KI-Log.
 
 **Ergebnis:** Keine Änderung am Code. Zusammenführen angeboten, noch nicht beauftragt.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 16:21 | thilomrd | Ergänzungen von Nebelatomic übernehmen
+
+**Tool / Modell:** Claude (claude.ai), Claude Opus 5.6
+
+**Prompt:**
+> Dann änder die dinge bei mir die er hat und mir fehlen
+
+**Antwort (Zusammenfassung):** Stand b6f4a05 von Nebelatomic zusammengeführt: bis zu drei Leseversuche und interner Pull-up für den DHT22, Tests, SSH-Befehlsdatei und erweiterte Anleitung. Eigene Einstellungen und Funktionen blieben. Der Pull-up wird zusätzlich über `pinctrl` gesetzt, weil neuere Systeme `raspi-gpio` nicht mehr mitbringen.
+
+**Ergebnis:** Commit `aad1f0d` mit Tests, auf dem Pi noch nicht geprüft.
 
 **Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
