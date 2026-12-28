@@ -3,7 +3,7 @@
 Automatisch erzeugt, nicht von Hand bearbeiten.
 
 **Beteiligt:** thilomrd
-**Einträge:** 40
+**Einträge:** 42
 
 ## 2026-12-28 12:53 | thilomrd | Pinbelegung DHT22
 
@@ -522,5 +522,31 @@ Automatisch erzeugt, nicht von Hand bearbeiten.
 **Antwort (Zusammenfassung):** Bestätigt, dass der Autostart funktioniert: Der Dienst startet nach dem Booten von selbst, misst und schaltet die Ampel.
 
 **Ergebnis:** Nachweis am Pi für den Neustart erbracht, keine Änderung am Code.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 17:15 | thilomrd | Unterschied zwischen den Sensoren
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> [Screenshot der Messkarten im Dashboard] warum haben die beiden sensoren solche unterschiede
+
+**Antwort (Zusammenfassung):** DHT22 zeigte 25,9 °C und 92,6 %, der BME280 22,3 °C und 65,1 %. Vermutlich wurde der DHT22 angehaucht, dazu kommen Messtoleranzen und die Platzierung. Empfohlen: 10 bis 15 Minuten warten und erneut vergleichen.
+
+**Ergebnis:** Ursache ist eine Vermutung, der zweite Vergleich steht noch aus. Keine Änderung am Code.
+
+**Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
+
+## 2026-12-28 17:16 | thilomrd | Empfohlene Einstellungen
+
+**Tool / Modell:** Claude (claude.ai)
+
+**Prompt:**
+> [Screenshot der Seite „Einstellungen“] und welche einstellungen soll ich vornehmen
+
+**Antwort (Zusammenfassung):** Standard-Grenzwerte beibehalten und das Ortsfeld leer lassen, weil die Schule schon fest eingetragen ist. Die Ortssuche fand 90489 nicht, obwohl das Feld Postleitzahlen anbietet.
+
+**Ergebnis:** Keine Änderung am Code. Korrektur der Ortssuche angeboten, noch nicht beauftragt.
 
 **Eigene Bewertung:** _selbst ergänzen: übernommen, angepasst oder verworfen, und warum_
